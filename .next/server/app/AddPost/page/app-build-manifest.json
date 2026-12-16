@@ -1,0 +1,28 @@
+{
+  "pages": {
+    "/AddPost/page": [
+      "static/chunks/node_modules_next_dist_1a6ee436._.js",
+      "static/chunks/src_app_favicon_ico_mjs_7c387cfb._.js",
+      "static/chunks/[root of the server]__b07dbc43._.css",
+      "static/chunks/[turbopack]_browser_dev_hmr-client_hmr-client_ts_0df28d34._.js",
+      "static/chunks/_aea215a1._.js",
+      "static/chunks/src_app_layout_tsx_aaf7d535._.js",
+      "static/chunks/node_modules_prosemirror-view_dist_index_212d9a9b.js",
+      "static/chunks/node_modules_@tiptap_core_dist_index_bbf02861.js",
+      "static/chunks/node_modules_@popperjs_core_lib_e7041586._.js",
+      "static/chunks/node_modules_emoji-mart_dist_module_70b13588.js",
+      "static/chunks/node_modules_@emoji-mart_data_sets_15_native_json_7f68325b._.js",
+      "static/chunks/node_modules_79c328fc._.js",
+      "static/chunks/src_app_AddPost_page_a887401e.js",
+      "static/chunks/src_app_AddPost_page_0faf0dfc.js",
+      "static/chunks/[turbopack]_browser_dev_hmr-client_hmr-client_ts_fff34f97._.js",
+      "static/chunks/node_modules_next_dist_compiled_react-dom_1f56dc06._.js",
+      "static/chunks/node_modules_next_dist_compiled_38d265cf._.js",
+      "static/chunks/node_modules_next_dist_client_c24f7707._.js",
+      "static/chunks/node_modules_next_dist_3bfaed20._.js",
+      "static/chunks/node_modules_@swc_helpers_cjs_00636ac3._.js",
+      "static/chunks/_e69f0d32._.js",
+      "static/chunks/_a2b209e9._.js"
+    ]
+  }
+}

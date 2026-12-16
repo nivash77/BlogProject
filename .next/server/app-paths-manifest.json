@@ -1,0 +1,12 @@
+{
+  "/page": "app/page.js",
+  "/api/posts/route": "app/api/posts/route.js",
+  "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/api/Categories/route": "app/api/Categories/route.js",
+  "/Login/page": "app/Login/page.js",
+  "/api/checkUser/route": "app/api/checkUser/route.js",
+  "/post/[id]/page": "app/post/[id]/page.js",
+  "/api/post/[id]/route": "app/api/post/[id]/route.js",
+  "/api/updateCommand/route": "app/api/updateCommand/route.js",
+  "/api/deleteCommand/route": "app/api/deleteCommand/route.js"
+}
