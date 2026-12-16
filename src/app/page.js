@@ -1,21 +1,21 @@
-'use client';
-import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { isLoggedIn } from '../utils/auth';
-import { Plus } from 'lucide-react';
-import { SearchBar } from '../Components/SearchBar';
-import { IoEye } from 'react-icons/io5';
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { isLoggedIn } from "../utils/auth";
+import { Plus } from "lucide-react";
+import { SearchBar } from "../Components/SearchBar";
+import { IoEye } from "react-icons/io5";
 
 export default function Home() {
   const [posts, setPosts] = useState([]);
   const [filteredPosts, setFilteredPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [categories, setCategories] = useState(['All']);
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [categories, setCategories] = useState(["All"]);
+  const [selectedCategory, setSelectedCategory] = useState("All");
 
   useEffect(() => {
     fetchCategories();
@@ -27,21 +27,28 @@ export default function Home() {
 
   const fetchCategories = async () => {
     try {
-      const res = await fetch('/api/Categories');
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/Categories`);
       const data = await res.json();
+
       if (Array.isArray(data.categories)) {
-        setCategories(['All', ...data.categories]);
+        setCategories(["All", ...data.categories]);
+      } else if (Array.isArray(data)) {
+        setCategories(["All", ...data]);
+      } else {
+        console.warn("Unexpected categories format:", data);
       }
     } catch (err) {
-      console.error('Failed to fetch categories', err);
+      console.error("Failed to fetch categories", err);
     }
   };
 
   const fetchPosts = async (page, category) => {
     setLoading(true);
     try {
-      const categoryQuery = category !== 'All' ? `&category=${category}` : '';
-      const res = await fetch(`/api/posts?page=${page}${categoryQuery}`);
+      const categoryQuery = category !== "All" ? `&category=${category}` : "";
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/posts?page=${page}${categoryQuery}`
+      );
       if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
       const { posts = [], totalPages = 1 } = await res.json();
       setPosts(posts);
@@ -49,7 +56,7 @@ export default function Home() {
       setTotalPages(totalPages);
       setLoading(false);
     } catch (err) {
-      console.error('Error fetching posts:', err.message);
+      console.error("Error fetching posts:", err.message);
       setError(err.message);
       setLoading(false);
     }
@@ -67,8 +74,8 @@ export default function Home() {
 
   const handleCategoryChange = (category) => {
     setSelectedCategory(category);
-    setCurrentPage(1); // reset to first page on category change
-    setSearchQuery('');
+    setCurrentPage(1);
+    setSearchQuery("");
   };
 
   if (loading) {
@@ -90,7 +97,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
-      {/* Header */}
       <main className="container mx-auto max-w-6xl px-4 py-16 text-center">
         <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
           Welcome to Our Blog
@@ -100,12 +106,11 @@ export default function Home() {
         </p>
       </main>
 
-      {/* Category & Search */}
-      <div className="container mx-auto max-w-6xl px-4 mb-6 flex flex-col md:flex-row items-center  gap-4">
+      <div className="container mx-auto max-w-6xl px-4 mb-6 flex flex-col md:flex-row items-center gap-4">
         <select
           value={selectedCategory}
           onChange={(e) => handleCategoryChange(e.target.value)}
-          className="px-4 py-2 rounded bg-white/30 backdrop-blur-md shadow-md text-gray-800 "
+          className="px-4 py-2 rounded bg-white/30 backdrop-blur-md shadow-md text-gray-800"
         >
           {categories.map((cat) => (
             <option key={cat} value={cat}>
@@ -119,25 +124,30 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Posts Grid */}
       <div className="container mx-auto max-w-6xl px-4 mb-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {Array.isArray(filteredPosts) && filteredPosts.length > 0 ? (
             filteredPosts.map((post) => (
-              <Link href={`/post/${post._id}`} key={post._id}>
+              <Link href={`/post/${post.id}`} key={post.id}>
                 <div className="bg-white/30 backdrop-blur-md shadow-md rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300">
                   <img
                     className="w-full h-48 object-cover object-center rounded-t-lg"
-                    src={post.img || 'https://via.placeholder.com/400x200'}
+                    src={post.img || "https://via.placeholder.com/400x200"}
                     alt={post.title}
                   />
                   <div className="p-6">
                     <h3 className="text-xl font-bold text-gray-800 mb-2 hover:text-teal-500 transition-colors duration-200">
                       {post.title}
                     </h3>
-                    <p className="text-gray-600 line-clamp-3"
-                      dangerouslySetInnerHTML={ {__html:post.short_description}}>
-                    </p>
+                    <p
+                      className="text-gray-600 line-clamp-3"
+                      dangerouslySetInnerHTML={{
+                        __html:
+                          post.desc?.length > 60
+                            ? `${post.desc.substring(0, 60)}...`
+                            : post.desc,
+                      }}
+                    ></p>
                     <h2 className="flex justify-end items-center gap-1 text-gray-600 text-sm mt-2">
                       <IoEye className="text-xl" />
                       {post.views}
@@ -147,12 +157,13 @@ export default function Home() {
               </Link>
             ))
           ) : (
-            <p className="text-white text-center col-span-full">No posts found.</p>
+            <p className="text-white text-center col-span-full">
+              No posts found.
+            </p>
           )}
         </div>
       </div>
 
-      {/* Pagination */}
       <div className="flex justify-center items-center gap-4 pb-10">
         <button
           onClick={() => {
@@ -179,7 +190,6 @@ export default function Home() {
         </button>
       </div>
 
-      {/* Add Post/Login Button */}
       <div className="container mx-auto max-w-6xl px-4 pb-12 flex justify-center">
         {isLoggedIn() ? (
           <Link
@@ -200,3 +210,4 @@ export default function Home() {
     </div>
   );
 }
+

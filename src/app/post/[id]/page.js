@@ -36,7 +36,6 @@ const PostDetails = () => {
           localStorage.setItem(viewKey, 'true');
         }
 
-        const url = `/api/post/${postId}?userId=${storedUsername}&newView=true`;
         const response = await fetch(url);
 
         if (!response.ok) {
@@ -62,12 +61,12 @@ const PostDetails = () => {
   if (!username) return alert("Please login to add a comment");
   if (!newComment.trim()) return alert("Comment cannot be empty");
 
-  try {
-    const response = await fetch(`/api/addCommand`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ postId, username, command: newComment }),
-    });
+    try {
+      const response = await fetch('/api/addCommand', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ postId, username, command: newComment }),
+      });
 
     if (!response.ok) throw new Error("Failed to add comment");
 
@@ -93,12 +92,12 @@ const PostDetails = () => {
   e.preventDefault();
   if (!editedComment.trim()) return alert("Comment cannot be empty");
 
-  try {
-    const response = await fetch(`/api/updateCommand`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: postId, username, command: editedComment, index: editingCommentIndex }),
-    });
+    try {
+      const response = await fetch('/api/updateCommand', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: postId, username, command: editedComment, index: editingCommentIndex }),
+      });
 
     if (!response.ok) throw new Error("Failed to update comment");
 
@@ -119,8 +118,8 @@ const PostDetails = () => {
 };
 
   const handleDeleteComment = async (index) => {
-  try {
-     const response = await fetch('/api/deleteCommand', {
+    try {
+      const response = await fetch('/api/deleteCommand', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: postId, username, index }),
