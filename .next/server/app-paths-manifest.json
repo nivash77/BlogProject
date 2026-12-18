@@ -1,12 +1,20 @@
 {
-  "/page": "app/page.js",
-  "/api/posts/route": "app/api/posts/route.js",
-  "/favicon.ico/route": "app/favicon.ico/route.js",
-  "/api/Categories/route": "app/api/Categories/route.js",
-  "/Login/page": "app/Login/page.js",
+  "/api/addUser/route": "app/api/addUser/route.js",
   "/api/checkUser/route": "app/api/checkUser/route.js",
-  "/post/[id]/page": "app/post/[id]/page.js",
+  "/api/addpost/route": "app/api/addpost/route.js",
+  "/api/posts/route": "app/api/posts/route.js",
+  "/api/Categories/route": "app/api/Categories/route.js",
   "/api/post/[id]/route": "app/api/post/[id]/route.js",
-  "/api/updateCommand/route": "app/api/updateCommand/route.js",
-  "/api/deleteCommand/route": "app/api/deleteCommand/route.js"
+  "/api/userPost/route": "app/api/userPost/route.js",
+  "/api/updatePost/route": "app/api/updatePost/route.js",
+  "/api/updateUser/route": "app/api/updateUser/route.js",
+  "/api/getUser/route": "app/api/getUser/route.js",
+  "/page": "app/page.js",
+  "/api/delete/[id]/route": "app/api/delete/[id]/route.js",
+  "/Login/page": "app/Login/page.js",
+  "/about/page": "app/about/page.js",
+  "/Profile/page": "app/Profile/page.js",
+  "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/AddPost/page": "app/AddPost/page.js",
+  "/post/[id]/page": "app/post/[id]/page.js"
 }

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { ConnectMongodb } from '../../../../utils/ConnectMongodb';
-import PostModel from '../../../../../Model/PostModel';
+import { ConnectMongodb } from '../../../../lib/ConnectMongodb';
+import PostModel from '../../../../models/PostModel';
 
 export async function GET(req,{ params }) {
   try {
@@ -17,6 +17,10 @@ export async function GET(req,{ params }) {
     const post = await PostModel.findById(id);
 
     if (!post) {
+      return NextResponse.json({ error: 'Post not found' }, { status: 404 });
+    }
+
+    if (post.status === 'draft' && userId !== post.author) {
       return NextResponse.json({ error: 'Post not found' }, { status: 404 });
     }
      if (userId && userId !== 'anonymous') {

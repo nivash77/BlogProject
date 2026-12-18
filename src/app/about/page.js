@@ -23,10 +23,10 @@ export default function About() {
       <div className="container mx-auto p-4 pt-6 md:p-6 lg:p-8 xl:p-10 mb-16 max-w-5xl">
         {/* About Us Section */}
         <div
-          className=" bg-white/30 backdrop-blur-sm bg-opacity-10 bg-gradient-to-br from-white/20 to-white/10  border border-white/30 rounded-lg p-6 mb-8 shadow-xl hover:bg-opacity-20 hover:shadow-2xl transition-all duration-300"
+          className=" bg-white/30 backdrop-blur-sm bg-opacity-10 bg-gradient-to-br from-white/20 to-white/10  border border-white/30 rounded-lg p-4 sm:p-6 mb-8 shadow-xl hover:bg-opacity-20 hover:shadow-2xl transition-all duration-300"
           data-animate
         >
-          <h1 className="text-3xl font-bold mb-4 text-center relative">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-4 text-center relative">
             <span className="text-orange-500">About Us</span>
             <span className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-20 h-1 bg-orange-500"></span>
           </h1>
@@ -39,7 +39,7 @@ export default function About() {
 
         {/* Our Story Section */}
         <div
-          className="bg-white/30 backdrop-blur-sm bg-opacity-10 bg-gradient-to-br from-white/20 to-white/10  border border-white/30 rounded-lg p-6 mb-8 shadow-xl hover:bg-opacity-20 hover:shadow-2xl transition-all duration-300"
+          className="bg-white/30 backdrop-blur-sm bg-opacity-10 bg-gradient-to-br from-white/20 to-white/10  border border-white/30 rounded-lg p-4 sm:p-6 mb-8 shadow-xl hover:bg-opacity-20 hover:shadow-2xl transition-all duration-300"
           data-animate
         >
           <h2 className="text-2xl font-bold mb-4 text-center relative">
@@ -67,7 +67,7 @@ export default function About() {
 
         {/* Thank You Section */}
         <div
-          className="bg-white/30 backdrop-blur-sm bg-opacity-10 bg-gradient-to-br from-white/20 to-white/10  border border-white/30 rounded-lg p-6 text-center shadow-xl hover:bg-opacity-20 hover:shadow-2xl transition-all duration-300"
+          className="bg-white/30 backdrop-blur-sm bg-opacity-10 bg-gradient-to-br from-white/20 to-white/10  border border-white/30 rounded-lg p-4 sm:p-6 text-center shadow-xl hover:bg-opacity-20 hover:shadow-2xl transition-all duration-300"
           data-animate
         >
           <p className="text-lg text-gray-700 mx-auto max-w-3xl">

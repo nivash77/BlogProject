@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Menu, X, User } from "lucide-react";
-import { isLoggedIn, logout } from "../utils/auth";
+import { isLoggedIn, logout } from "../lib/auth";
 
 export const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -59,17 +59,17 @@ export const Navbar = () => {
       <header
         className={`fixed top-0 w-full z-50 bg-white/30 backdrop-blur-sm shadow-lg rounded-b-md  transition-all duration-300`}
       >
-        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4">
           <Link href="/">
-            <h1 className="text-3xl font-bold text-gray-700">Blog</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-gray-800 sm:text-3xl">Blog</h1>
           </Link>
-          <nav className="hidden md:flex space-x-6 gap-4 items-center">
+          <nav className="hidden items-center gap-4 md:flex lg:gap-6">
             {navLinks.map((link, index) => (
               <Link
                 key={index}
                 href={link.path}
                 onClick={() => handleLinkClick(link.path)}
-                className={`text-gray-700 hover:text-gray-200 transition duration-300 border-b-2 ${
+                className={`inline-block px-1 py-2 text-gray-700 hover:text-gray-200 transition duration-300 border-b-2 ${
                   activeSection === link.path
                     ? "border-white"
                     : "border-transparent"
@@ -82,7 +82,7 @@ export const Navbar = () => {
               <div className="relative">
                 <button
                   onClick={toggleDropdown}
-                  className="text-gray-700 hover:text-gray-200 transition duration-300"
+                  className="p-2 text-gray-700 hover:text-gray-200 transition duration-300"
                 >
                   <User className="w-6 h-6" />
                 </button>
@@ -100,7 +100,7 @@ export const Navbar = () => {
             )}
           </nav>
           <button
-            className="md:hidden text-gray-700 hover:text-gray-200 transition duration-300"
+            className="p-2 -mr-2 text-gray-700 hover:text-gray-200 transition duration-300 md:hidden"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
             {isMobileMenuOpen ? (
@@ -113,7 +113,7 @@ export const Navbar = () => {
       </header>
       {isMobileMenuOpen && (
         <div className="md:hidden bg-white/30 backdrop-blur-sm w-full fixed top-0 z-10 pt-16">
-          <nav className="container mx-auto px-4 py-4 flex flex-col space-y-4">
+          <nav className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4 py-4 sm:px-6">
             {navLinks.map((link, index) => (
               <Link
                 key={index}

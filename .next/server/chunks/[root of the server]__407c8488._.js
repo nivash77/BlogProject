@@ -117,8 +117,7 @@ const PostSchema = new __TURBOPACK__imported__module__$5b$externals$5d2f$mongoos
         required: true
     },
     category: {
-        type: String,
-        required: true
+        type: String
     },
     commands: {
         type: [
@@ -149,7 +148,8 @@ const PostSchema = new __TURBOPACK__imported__module__$5b$externals$5d2f$mongoos
 }, {
     toJSON: {
         virtuals: true
-    }
+    },
+    timestamps: true
 });
 PostSchema.virtual('short_description').get(function() {
     return this.desc.substring(0, 60) + '...';

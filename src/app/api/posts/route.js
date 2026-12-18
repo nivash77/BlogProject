@@ -1,5 +1,5 @@
-// import { ConnectMongodb } from "../../../utils/ConnectMongodb";
-// import PostModel from "../../../../Model/PostModel";
+// import { ConnectMongodb } from "../../../lib/ConnectMongodb";
+// import PostModel from "../../../models/PostModel";
 // export async function GET(){
 //     try{
 //         await ConnectMongodb();
@@ -13,8 +13,8 @@
 //         return Response.json(error.message);
 //     }
 // }
-import { ConnectMongodb } from "../../../utils/ConnectMongodb";
-import PostModel from "../../../../Model/PostModel";
+import { ConnectMongodb } from "../../../lib/ConnectMongodb";
+import PostModel from "../../../models/PostModel";
 
 export async function GET(req) {
   try {
@@ -26,7 +26,13 @@ export async function GET(req) {
     const limit = 6;
     const skip = (page - 1) * limit;
 
-    const filter = category && category !== "All" ? { category } : {};
+    const search = searchParams.get("search")?.trim();
+    const filter = { status: { $ne: "draft" } };
+    if (category && category !== "All") filter.category = category;
+    if (search) {
+      const rx = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+      filter.$and = [{ $or: [{ title: rx }, { desc: rx }] }];
+    }
 
     const posts = await PostModel.find(filter)
       .sort({ createdAt: -1 })

@@ -51,6 +51,7 @@ function AddPost() {
     const [author, setAuthor] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])('');
     const [date, setDate] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])('');
     const [category, setCategory] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])('');
+    const [status, setStatus] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])('published');
     const [categories, setCategories] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])([]);
     const [showEmojiPicker, setShowEmojiPicker] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
     const [isOtherCategory, setIsOtherCategory] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
@@ -86,7 +87,7 @@ function AddPost() {
         ],
         editorProps: {
             attributes: {
-                class: 'prose max-w-none focus:outline-none p-4 min-h-[250px] border border-gray-300 rounded-md'
+                class: 'prose max-w-none focus:outline-none p-3 sm:p-4 min-h-[200px] sm:min-h-[250px] border border-gray-300 rounded-md'
             }
         },
         onUpdate: {
@@ -140,9 +141,10 @@ function AddPost() {
             img,
             author,
             date,
-            category: isOtherCategory ? newCategory : category
+            category: isOtherCategory ? newCategory : category,
+            status
         };
-        const res = await fetch('/api/addpost', {
+        const res = await fetch(`/api/addpost`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -150,12 +152,20 @@ function AddPost() {
             body: JSON.stringify(payload)
         });
         if (res.ok) {
-            alert('Successfully published your post');
-            router.push('/');
+            if (status === 'draft') {
+                alert('Post saved as draft');
+                router.push('/Profile');
+            } else {
+                alert('Successfully published your post');
+                router.push('/');
+            }
+        } else {
+            const data = await res.json().catch(()=>({}));
+            alert(data.message || data.error || 'Failed to publish post');
         }
     };
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-        className: "bg-white/30 backdrop-blur-sm shadow-lg py-10 px-6 min-h-screen",
+        className: "bg-white/30 backdrop-blur-sm shadow-lg py-6 px-4 sm:px-6 sm:py-10 min-h-screen",
         children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
             onSubmit: handleSubmit,
             className: "max-w-5xl mx-auto grid md:grid-cols-3 gap-6",
@@ -168,11 +178,11 @@ function AddPost() {
                             value: title,
                             onChange: (e)=>setTitle(e.target.value),
                             placeholder: "Enter post title...",
-                            className: "w-full text-2xl font-semibold text-gray-800 placeholder-gray-400 outline-none bg-white/30 backdrop-blur-sm shadow-lg px-4 py-3 border border-gray-300 rounded-lg mb-4",
+                            className: "w-full text-xl sm:text-2xl font-semibold text-gray-800 placeholder-gray-400 outline-none bg-white/30 backdrop-blur-sm shadow-lg px-4 py-3 border border-gray-300 rounded-lg mb-4",
                             required: true
                         }, void 0, false, {
                             fileName: "[project]/src/app/AddPost/page.js",
-                            lineNumber: 111,
+                            lineNumber: 120,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -188,7 +198,7 @@ function AddPost() {
                                             children: "B"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/AddPost/page.js",
-                                            lineNumber: 123,
+                                            lineNumber: 132,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -198,7 +208,7 @@ function AddPost() {
                                             children: "I"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/AddPost/page.js",
-                                            lineNumber: 124,
+                                            lineNumber: 133,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -208,7 +218,7 @@ function AddPost() {
                                             children: "U"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/AddPost/page.js",
-                                            lineNumber: 125,
+                                            lineNumber: 134,
                                             columnNumber: 17
                                         }, this),
                                         [
@@ -230,7 +240,7 @@ function AddPost() {
                                                 ]
                                             }, size, true, {
                                                 fileName: "[project]/src/app/AddPost/page.js",
-                                                lineNumber: 127,
+                                                lineNumber: 136,
                                                 columnNumber: 19
                                             }, this)),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -243,7 +253,7 @@ function AddPost() {
                                             placeholder: "Font px"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/AddPost/page.js",
-                                            lineNumber: 129,
+                                            lineNumber: 138,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -253,7 +263,7 @@ function AddPost() {
                                             children: "Apply Size"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/AddPost/page.js",
-                                            lineNumber: 138,
+                                            lineNumber: 147,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -263,7 +273,7 @@ function AddPost() {
                                             children: "❝"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/AddPost/page.js",
-                                            lineNumber: 139,
+                                            lineNumber: 148,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -273,13 +283,13 @@ function AddPost() {
                                             children: "😊"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/AddPost/page.js",
-                                            lineNumber: 140,
+                                            lineNumber: 149,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/AddPost/page.js",
-                                    lineNumber: 122,
+                                    lineNumber: 131,
                                     columnNumber: 15
                                 }, this),
                                 showEmojiPicker && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -289,42 +299,42 @@ function AddPost() {
                                         onEmojiSelect: handleEmojiSelect
                                     }, void 0, false, {
                                         fileName: "[project]/src/app/AddPost/page.js",
-                                        lineNumber: 145,
+                                        lineNumber: 154,
                                         columnNumber: 17
                                     }, this)
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/AddPost/page.js",
-                                    lineNumber: 144,
+                                    lineNumber: 153,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f40$tiptap$2f$react$2f$dist$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$locals$3e$__["EditorContent"], {
                                     editor: editor
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/AddPost/page.js",
-                                    lineNumber: 148,
+                                    lineNumber: 157,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/AddPost/page.js",
-                            lineNumber: 120,
+                            lineNumber: 129,
                             columnNumber: 11
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/app/AddPost/page.js",
-                    lineNumber: 110,
+                    lineNumber: 119,
                     columnNumber: 9
                 }, this),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                    className: "bg-white/30 backdrop-blur-sm shadow-lg border border-gray-200 rounded-lg p-6",
+                    className: "bg-white/30 backdrop-blur-sm shadow-lg border border-gray-200 rounded-lg p-4 sm:p-6",
                     children: [
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h2", {
                             className: "text-lg font-semibold mb-4",
                             children: "Post Settings"
                         }, void 0, false, {
                             fileName: "[project]/src/app/AddPost/page.js",
-                            lineNumber: 154,
+                            lineNumber: 163,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
@@ -332,10 +342,11 @@ function AddPost() {
                             children: "Category"
                         }, void 0, false, {
                             fileName: "[project]/src/app/AddPost/page.js",
-                            lineNumber: 156,
+                            lineNumber: 165,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
+                            required: true,
                             onChange: handleCategoryChange,
                             className: "w-full mb-3 px-4 py-2 rounded-md border border-gray-300",
                             children: [
@@ -344,7 +355,7 @@ function AddPost() {
                                     children: "Select a category"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/AddPost/page.js",
-                                    lineNumber: 161,
+                                    lineNumber: 171,
                                     columnNumber: 13
                                 }, this),
                                 categories.map((cat, idx)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -352,7 +363,7 @@ function AddPost() {
                                         children: cat
                                     }, idx, false, {
                                         fileName: "[project]/src/app/AddPost/page.js",
-                                        lineNumber: 163,
+                                        lineNumber: 173,
                                         columnNumber: 15
                                     }, this)),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -360,13 +371,13 @@ function AddPost() {
                                     children: "Other"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/AddPost/page.js",
-                                    lineNumber: 165,
+                                    lineNumber: 175,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/AddPost/page.js",
-                            lineNumber: 157,
+                            lineNumber: 166,
                             columnNumber: 11
                         }, this),
                         isOtherCategory && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -374,18 +385,54 @@ function AddPost() {
                             value: newCategory,
                             onChange: (e)=>setNewCategory(e.target.value),
                             placeholder: "Enter new category",
+                            required: true,
                             className: "w-full mb-3 px-4 py-2 rounded-md border border-gray-300"
                         }, void 0, false, {
                             fileName: "[project]/src/app/AddPost/page.js",
-                            lineNumber: 168,
+                            lineNumber: 178,
                             columnNumber: 13
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
+                            className: "block text-sm font-medium mb-1",
+                            children: "Status"
+                        }, void 0, false, {
+                            fileName: "[project]/src/app/AddPost/page.js",
+                            lineNumber: 188,
+                            columnNumber: 11
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
+                            value: status,
+                            onChange: (e)=>setStatus(e.target.value),
+                            className: "w-full mb-3 px-4 py-2 rounded-md border border-gray-300",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
+                                    value: "published",
+                                    children: "Published"
+                                }, void 0, false, {
+                                    fileName: "[project]/src/app/AddPost/page.js",
+                                    lineNumber: 194,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
+                                    value: "draft",
+                                    children: "Draft"
+                                }, void 0, false, {
+                                    fileName: "[project]/src/app/AddPost/page.js",
+                                    lineNumber: 195,
+                                    columnNumber: 13
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/src/app/AddPost/page.js",
+                            lineNumber: 189,
+                            columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                             className: "block text-sm font-medium mb-1",
                             children: "Featured Image URL"
                         }, void 0, false, {
                             fileName: "[project]/src/app/AddPost/page.js",
-                            lineNumber: 177,
+                            lineNumber: 198,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -397,7 +444,7 @@ function AddPost() {
                             required: true
                         }, void 0, false, {
                             fileName: "[project]/src/app/AddPost/page.js",
-                            lineNumber: 178,
+                            lineNumber: 199,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
@@ -405,7 +452,7 @@ function AddPost() {
                             children: "Author"
                         }, void 0, false, {
                             fileName: "[project]/src/app/AddPost/page.js",
-                            lineNumber: 187,
+                            lineNumber: 208,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -416,7 +463,7 @@ function AddPost() {
                             required: true
                         }, void 0, false, {
                             fileName: "[project]/src/app/AddPost/page.js",
-                            lineNumber: 188,
+                            lineNumber: 209,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
@@ -424,7 +471,7 @@ function AddPost() {
                             children: "Publish Date"
                         }, void 0, false, {
                             fileName: "[project]/src/app/AddPost/page.js",
-                            lineNumber: 196,
+                            lineNumber: 217,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -435,7 +482,7 @@ function AddPost() {
                             required: true
                         }, void 0, false, {
                             fileName: "[project]/src/app/AddPost/page.js",
-                            lineNumber: 197,
+                            lineNumber: 218,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -447,7 +494,7 @@ function AddPost() {
                                     children: "Publish"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/AddPost/page.js",
-                                    lineNumber: 206,
+                                    lineNumber: 227,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$app$2d$dir$2f$link$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
@@ -458,39 +505,39 @@ function AddPost() {
                                         children: "Cancel"
                                     }, void 0, false, {
                                         fileName: "[project]/src/app/AddPost/page.js",
-                                        lineNumber: 213,
+                                        lineNumber: 234,
                                         columnNumber: 15
                                     }, this)
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/AddPost/page.js",
-                                    lineNumber: 212,
+                                    lineNumber: 233,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/AddPost/page.js",
-                            lineNumber: 205,
+                            lineNumber: 226,
                             columnNumber: 11
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/app/AddPost/page.js",
-                    lineNumber: 153,
+                    lineNumber: 162,
                     columnNumber: 9
                 }, this)
             ]
         }, void 0, true, {
             fileName: "[project]/src/app/AddPost/page.js",
-            lineNumber: 108,
+            lineNumber: 117,
             columnNumber: 7
         }, this)
     }, void 0, false, {
         fileName: "[project]/src/app/AddPost/page.js",
-        lineNumber: 107,
+        lineNumber: 116,
         columnNumber: 5
     }, this);
 }
-_s(AddPost, "mVzljxC9Hj8FPX4EDhXwDzsjIMY=", false, function() {
+_s(AddPost, "wnIEvTz01NANrdvomt9nCpHTDew=", false, function() {
     return [
         __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$navigation$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRouter"],
         __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f40$tiptap$2f$react$2f$dist$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$locals$3e$__["useEditor"]

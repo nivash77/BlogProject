@@ -1,5 +1,5 @@
-import addUserModel from "../../../../Model/AddUser";
-import { ConnectMongodb } from "../../../utils/ConnectMongodb";
+import addUserModel from "../../../models/AddUser";
+import { ConnectMongodb } from "../../../lib/ConnectMongodb";
 
 export async function POST(req) {
   try {
@@ -33,11 +33,11 @@ export async function POST(req) {
     return Response.json(
       {
         success: false,
-        message: error.message.startsWith("Invalid")
+        message: (error.message || "").startsWith("Invalid")
           ? "Invalid username or password"
           : "Internal server error",
       },
-      { status: 500 }
+      { status: (error.message || "").startsWith("Invalid") ? 401 : 500 }
     );
   }
 }

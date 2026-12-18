@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ToastContainer, toast } from "react-toastify";
 import { useState } from "react";
 import { useRouter } from 'next/navigation';
-import { isLoggedIn, logout } from "../../utils/auth";
+import { isLoggedIn, logout } from "../../lib/auth";
 
 export default function Login() {
   const router = useRouter();
@@ -19,7 +19,7 @@ export default function Login() {
         return setError('Username and password are required');
       }
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/checkUser`, {
+      const response = await fetch(`/api/checkUser`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),

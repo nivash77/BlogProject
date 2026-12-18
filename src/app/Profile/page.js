@@ -38,11 +38,11 @@ const ProfilePage = () => {
   const fetchUserProfile = async () => {
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/getUser?username=${username}`
+        `/api/getUser?username=${username}`
       );
       if (!response.ok) throw new Error();
       const data = await response.json();
-      setProfile({ ...data, password: "", repassword: "" });
+      setProfile({ username: data.username || "", email: data.email || "", dob: data.DOB || data.dob || "", password: "", repassword: "" });
     } catch {
       toast.error("Failed to fetch profile");
     }
@@ -55,7 +55,7 @@ const ProfilePage = () => {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/delete/${postId}`,
+        `/api/delete/${postId}`,
         {
           method: "DELETE",
         }
@@ -74,7 +74,7 @@ const ProfilePage = () => {
   const fetchUserPosts = async () => {
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/userPost?username=${username}`
+        `/api/userPost?username=${username}`
       );
       if (!response.ok) throw new Error();
       const data = await response.json();
@@ -88,6 +88,22 @@ const ProfilePage = () => {
     setProfile({ ...profile, [e.target.name]: e.target.value });
   };
 
+  const handleSaveProfile = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await fetch(`/api/updateUser`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, email: profile.email, DOB: profile.dob }),
+      });
+      if (!response.ok) throw new Error();
+      toast.success("Profile updated successfully");
+      setEditMode(false);
+    } catch {
+      toast.error("Failed to update profile");
+    }
+  };
+
   const handlePasswordChange = async (e) => {
     e.preventDefault();
     if (profile.password !== profile.repassword) {
@@ -97,11 +113,11 @@ const ProfilePage = () => {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/updatePassword`,
+        `/api/updatePassword`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username, newPassword: profile.password }),
+          body: JSON.stringify({ username, password: profile.password }),
         }
       );
 
@@ -113,6 +129,10 @@ const ProfilePage = () => {
       toast.error("Failed to update password");
     }
   };
+
+  const totalViews = posts.reduce((sum, p) => sum + (p.views || 0), 0);
+  const totalComments = posts.reduce((sum, p) => sum + (p.commands?.length || 0), 0);
+  const draftCount = posts.filter((p) => p.status === "draft").length;
 
   if (!username) {
     return (
@@ -128,12 +148,12 @@ const ProfilePage = () => {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-10">
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
       <ToastContainer position="top-right" autoClose={2000} hideProgressBar />
 
-      <div className="bg-white/30 backdrop-blur-md rounded-xl shadow p-8 mb-10">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-3xl font-bold text-gray-800">Profile</h2>
+      <div className="bg-white/30 backdrop-blur-md rounded-xl shadow p-5 sm:p-8 mb-10">
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">Profile</h2>
           <div className="flex gap-4">
             <button
               onClick={() => setEditMode(!editMode)}
@@ -153,7 +173,7 @@ const ProfilePage = () => {
         </div>
 
         {editMode ? (
-          <form onSubmit={(e) => e.preventDefault()} className="space-y-4">
+          <form onSubmit={handleSaveProfile} className="space-y-4">
             <input
               name="username"
               value={profile.username}
@@ -173,6 +193,12 @@ const ProfilePage = () => {
               onChange={handleInputChange}
               className="w-full px-4 py-2 rounded border"
             />
+            <button
+              type="submit"
+              className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg"
+            >
+              Save Profile
+            </button>
           </form>
         ) : (
           <div className="space-y-3">
@@ -218,17 +244,35 @@ const ProfilePage = () => {
         )}
       </div>
 
-      <div className="bg-white/30 backdrop-blur-md rounded-xl shadow p-8">
+      <div className="bg-white/30 backdrop-blur-md rounded-xl shadow p-5 sm:p-8">
         <h2 className="text-2xl font-semibold text-gray-800 mb-6">
           Your Posts
         </h2>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6 text-center">
+          {[
+            ["Posts", posts.length],
+            ["Drafts", draftCount],
+            ["Total Views", totalViews],
+            ["Comments", totalComments],
+          ].map(([label, value]) => (
+            <div key={label} className="bg-white/40 rounded-lg p-3">
+              <p className="text-2xl font-bold text-gray-800">{value}</p>
+              <p className="text-sm text-gray-600">{label}</p>
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {Array.isArray(posts) && posts.length ? (
             posts.map((post, index) => (
               <div
                 key={post._id || post.id || index}
                 className="relative group bg-white/30 shadow rounded-lg overflow-hidden hover:shadow-lg transition"
               >
+                {post.status === "draft" && (
+                  <span className="absolute top-2 left-2 z-10 bg-yellow-500 text-white text-xs px-2 py-1 rounded">
+                    Draft
+                  </span>
+                )}
                 <Link href={`/post/${post._id || post.id}`} className="block">
                   <img
                     src={post.img || "https://via.placeholder.com/400x200"}

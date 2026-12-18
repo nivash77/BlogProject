@@ -17,7 +17,7 @@ export default function ClientLayout({ children }) {
 
   return (
     <div
-      className="min-h-screen bg-gray-100 bg-cover bg-center bg-fixed"
+      className="flex min-h-screen flex-col bg-gray-100 bg-cover bg-center bg-scroll md:bg-fixed"
       style={{
         backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url(${backgroundImage})`,
       }}

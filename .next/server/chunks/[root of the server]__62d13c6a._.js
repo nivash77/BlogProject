@@ -109,8 +109,7 @@ const PostSchema = new __TURBOPACK__imported__module__$5b$externals$5d2f$mongoos
         required: true
     },
     category: {
-        type: String,
-        required: true
+        type: String
     },
     commands: {
         type: [
@@ -141,7 +140,8 @@ const PostSchema = new __TURBOPACK__imported__module__$5b$externals$5d2f$mongoos
 }, {
     toJSON: {
         virtuals: true
-    }
+    },
+    timestamps: true
 });
 PostSchema.virtual('short_description').get(function() {
     return this.desc.substring(0, 60) + '...';
@@ -176,6 +176,7 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$Model$2f$PostModel$2e$js__$5
 async function GET(req) {
     try {
         await (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$utils$2f$ConnectMongodb$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["ConnectMongodb"])();
+        console.log("Hi");
         const { searchParams } = new URL(req.url);
         const page = parseInt(searchParams.get("page")) || 1;
         const category = searchParams.get("category");

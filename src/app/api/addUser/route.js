@@ -1,5 +1,5 @@
-import addUserModel from "../../../../Model/AddUser";
-import { ConnectMongodb } from "../../../utils/ConnectMongodb";
+import addUserModel from "../../../models/AddUser";
+import { ConnectMongodb } from "../../../lib/ConnectMongodb";
 
 export async function POST(req) {
   try {

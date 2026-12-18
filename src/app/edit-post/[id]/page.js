@@ -19,7 +19,7 @@ import emojiData from '@emoji-mart/data';
 
 export default function EditPostPage({ params }) {
   const router = useRouter();
-  const [post, setPost] = useState({ title: '', desc: '', img: '', author: '', date: '', category: '' });
+  const [post, setPost] = useState({ title: '', desc: '', img: '', author: '', date: '', category: '', status: 'published' });
   const [postId, setPostId] = useState(null);
   const [editorLoaded, setEditorLoaded] = useState(false);
   const [fontSize, setFontSize] = useState('16px');
@@ -43,7 +43,7 @@ export default function EditPostPage({ params }) {
     content: '',
     editorProps: {
       attributes: {
-        class: 'prose max-w-none focus:outline-none p-4 min-h-[250px] border border-gray-300 rounded-md',
+        class: 'prose max-w-none focus:outline-none p-3 sm:p-4 min-h-[200px] sm:min-h-[250px] border border-gray-300 rounded-md',
       },
     },
   });
@@ -58,10 +58,11 @@ export default function EditPostPage({ params }) {
 
   useEffect(() => {
     if (postId) {
-      fetch(`/api/post/${postId}`)
+      const storedUser = localStorage.getItem('username') || '';
+      fetch(`/api/post/${postId}?userId=${encodeURIComponent(storedUser)}`)
         .then((res) => res.json())
         .then((data) => {
-          setPost(data);
+          setPost({ ...data, status: data.status || 'published' });
           editor?.commands.setContent(data.desc);
           setEditorLoaded(true);
         })
@@ -102,7 +103,7 @@ export default function EditPostPage({ params }) {
     const updatedPost = { ...post, category: selectedCategory, desc: editor.getHTML() };
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/updatePost`, {
+      const response = await fetch(`/api/updatePost`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: postId, ...updatedPost }),
@@ -128,7 +129,7 @@ export default function EditPostPage({ params }) {
   if (!editorLoaded) return <div className="container mx-auto p-6 text-center"><h2 className="text-3xl font-bold mb-6">Loading...</h2></div>;
 
   return (
-    <div className="bg-white/30 backdrop-blur-sm shadow-sm py-10 px-6 min-h-screen">
+    <div className="bg-white/30 backdrop-blur-sm shadow-sm py-6 px-4 sm:px-6 sm:py-10 min-h-screen">
       <form onSubmit={handleSubmit} className="max-w-5xl mx-auto grid md:grid-cols-3 gap-6">
         <div className="md:col-span-2">
           <input
@@ -137,7 +138,7 @@ export default function EditPostPage({ params }) {
             value={post.title}
             onChange={handleInputChange}
             placeholder="Enter post title..."
-            className="w-full text-2xl font-semibold text-gray-800 placeholder-gray-400 outline-none bg-white px-4 py-3 border border-gray-300 rounded-lg mb-4"
+            className="w-full text-xl sm:text-2xl font-semibold text-gray-800 placeholder-gray-400 outline-none bg-white px-4 py-3 border border-gray-300 rounded-lg mb-4"
             required
           />
 
@@ -166,7 +167,7 @@ export default function EditPostPage({ params }) {
           </div>
         </div>
 
-        <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 shadow-md">
+        <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 sm:p-6 shadow-md">
           <label className="block text-sm font-medium mb-1">Image URL</label>
           <input
             type="text"
@@ -221,6 +222,17 @@ export default function EditPostPage({ params }) {
               className="mt-2 w-full px-4 py-2 rounded-md border border-gray-300"
             />
           )}
+
+          <label className="block text-sm font-medium mb-1">Status</label>
+          <select
+            name="status"
+            value={post.status || 'published'}
+            onChange={handleInputChange}
+            className="w-full px-4 py-2 rounded-md border border-gray-300"
+          >
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+          </select>
 
           <div className="flex gap-4 mt-6">
             <button

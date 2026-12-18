@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { ConnectMongodb } from '../../../utils/ConnectMongodb';
-import PostModel from '../../../../Model/PostModel';
+import { ConnectMongodb } from '../../../lib/ConnectMongodb';
+import PostModel from '../../../models/PostModel';
 
 export async function GET(req) {
   try {

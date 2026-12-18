@@ -36,7 +36,7 @@ const PostDetails = () => {
           localStorage.setItem(viewKey, 'true');
         }
 
-        const response = await fetch(url);
+        const response = await fetch(`/api/post/${postId}?userId=${encodeURIComponent(storedUsername || '')}`);
 
         if (!response.ok) {
           const errorData = await response.json();
@@ -74,7 +74,7 @@ const PostDetails = () => {
 
     setPost((prev) => ({
       ...prev,
-      commands: [...(prev.commands || []), added],
+      commands: [...(prev.commands || []), added.comment || { username, command: newComment }],
     }));
     setNewComment("");
   } catch (error) {
@@ -144,18 +144,18 @@ const PostDetails = () => {
 
   return (
     
-  <div className="container mx-auto p-4 max-w-4xl">
+  <div className="container mx-auto w-full max-w-4xl px-4 py-4 sm:px-6 sm:py-6">
       <div className="bg-white/30 backdrop-blur-md rounded-xl shadow-lg mb-6 border border-gray-100">
-        <div className="flex flex-col md:flex-row gap-6 p-6">
+        <div className="flex flex-col gap-5 p-4 sm:p-6 md:flex-row md:gap-6">
           <div className="md:w-1/2">
             <img
               src={post.img || 'https://via.placeholder.com/800x400'}
               alt={post.title}
-              className="w-full h-96 object-cover rounded-xl shadow-sm hover:shadow-md transition-shadow"
+              className="w-full h-64 sm:h-80 lg:h-96 object-cover rounded-xl shadow-sm hover:shadow-md transition-shadow"
             />
           </div>
           <div className="md:w-1/2 flex flex-col">
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
                   <span className="text-blue-600 text-sm">👤</span>
@@ -164,7 +164,7 @@ const PostDetails = () => {
               </div>
               <p className="text-sm text-gray-900">{new Date(post.date).toLocaleDateString()}</p>
             </div>
-            <h1 className="text-3xl font-bold mb-4 text-gray-900">{post.title}</h1>
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight mb-4 text-gray-900">{post.title}</h1>
             <p className="text-gray-800 leading-relaxed text-justify" dangerouslySetInnerHTML={{ __html: post.desc }}></p>
             <p className="mt-4 text-sm text-gray-700">👁️ Views: <b>{post.views || 0}</b></p>
             <p className="mt-4 text-sm text-gray-700">Category: <b>{post.category || 'N/A'}</b></p>
@@ -174,7 +174,7 @@ const PostDetails = () => {
 
       {/* Comments Section */}
       <div className="bg-white/30 backdrop-blur-md rounded-xl shadow-lg border border-gray-100">
-        <div className="p-6 border-b">
+        <div className="p-4 sm:p-6 border-b">
           <h2 className="text-xl font-semibold text-gray-900">
             Comments ({post.commands?.length || 0})
           </h2>

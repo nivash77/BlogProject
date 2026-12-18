@@ -1,12 +1,14 @@
-import { ConnectMongodb } from "../../../utils/ConnectMongodb";
-import PostModel from "../../../../Model/PostModel";
+import { ConnectMongodb } from "../../../lib/ConnectMongodb";
+import PostModel from "../../../models/PostModel";
 
 export async function POST(req) {
   try {
     await ConnectMongodb();
-    const { title, desc, img, commands, author, date, category } = await req.json();
+    const { title, desc, img, commands, author, date, category, status } = await req.json();
+    const cleanCategory = typeof category === 'string' ? category.trim() : category;
+    const cleanStatus = status === 'draft' ? 'draft' : 'published';
 
-    if (!title || !desc || !img || !author || !date || !category) {
+    if (!title || !desc || !img || !author || !date || !cleanCategory) {
       return Response.json(
         { success: false, message: "All fields are required" },
         { status: 400 }
@@ -20,7 +22,8 @@ export async function POST(req) {
       commands: commands || [],
       author,
       date,
-      category,
+      category: cleanCategory,
+      status: cleanStatus,
     });
 
     const savedPost = await newPost.save();

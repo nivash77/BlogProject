@@ -1,5 +1,5 @@
-import PostModel from '../../../../Model/PostModel';
-import { ConnectMongodb } from '../../../utils/ConnectMongodb';
+import PostModel from '../../../models/PostModel';
+import { ConnectMongodb } from '../../../lib/ConnectMongodb';
 
 export async function POST(req) {
   try {
@@ -24,7 +24,8 @@ export async function POST(req) {
     post.commands.push({ username, command });
     await post.save();
 
-    return Response.json({ success: true, message: 'Comment added successfully' });
+    const addedComment = post.commands[post.commands.length - 1];
+    return Response.json({ success: true, message: 'Comment added successfully', comment: addedComment });
   } catch (error) {
     console.error('Error adding comment:', error);
     return Response.json(

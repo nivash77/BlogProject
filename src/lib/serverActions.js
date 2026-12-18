@@ -1,8 +1,8 @@
 // serverActions.js
 "use server";
 
-import {ConnectMongodb } from "../utils/ConnectMongodb";
-import PostModel from "../../Model/PostModel";
+import {ConnectMongodb } from "./ConnectMongodb";
+import PostModel from "../models/PostModel";
 import mongoose from "mongoose";
 export async function getPosts() {
   await ConnectMongodb();

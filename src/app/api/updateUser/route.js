@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { ConnectMongodb } from '../../../utils/ConnectMongodb';
-import addUserModel from '../../../../Model/AddUser';
+import { ConnectMongodb } from '../../../lib/ConnectMongodb';
+import addUserModel from '../../../models/AddUser';
 import bcrypt from 'bcrypt';
 
 export async function POST(req) {

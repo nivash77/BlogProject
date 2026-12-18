@@ -25,6 +25,7 @@ export default function AddPost() {
   const [author, setAuthor] = useState('');
   const [date, setDate] = useState('');
   const [category, setCategory] = useState('');
+  const [status, setStatus] = useState('published');
   const [categories, setCategories] = useState([]);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [isOtherCategory, setIsOtherCategory] = useState(false);
@@ -45,7 +46,7 @@ export default function AddPost() {
     ],
     editorProps: {
       attributes: {
-        class: 'prose max-w-none focus:outline-none p-4 min-h-[250px] border border-gray-300 rounded-md',
+        class: 'prose max-w-none focus:outline-none p-3 sm:p-4 min-h-[200px] sm:min-h-[250px] border border-gray-300 rounded-md',
       },
     },
     onUpdate: ({ editor }) => {
@@ -91,20 +92,28 @@ export default function AddPost() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const payload = { title, desc, img, author, date, category: isOtherCategory ? newCategory : category };
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/addpost`, {
+    const payload = { title, desc, img, author, date, category: isOtherCategory ? newCategory : category, status };
+    const res = await fetch(`/api/addpost`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
     if (res.ok) {
-      alert('Successfully published your post');
-      router.push('/');
+      if (status === 'draft') {
+        alert('Post saved as draft');
+        router.push('/Profile');
+      } else {
+        alert('Successfully published your post');
+        router.push('/');
+      }
+    } else {
+      const data = await res.json().catch(() => ({}));
+      alert(data.message || data.error || 'Failed to publish post');
     }
   };
 
   return (
-    <div className="bg-white/30 backdrop-blur-sm shadow-lg py-10 px-6 min-h-screen">
+    <div className="bg-white/30 backdrop-blur-sm shadow-lg py-6 px-4 sm:px-6 sm:py-10 min-h-screen">
       <form onSubmit={handleSubmit} className="max-w-5xl mx-auto grid md:grid-cols-3 gap-6">
         {/* Left: Editor */}
         <div className="md:col-span-2">
@@ -113,7 +122,7 @@ export default function AddPost() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Enter post title..."
-            className="w-full text-2xl font-semibold text-gray-800 placeholder-gray-400 outline-none bg-white/30 backdrop-blur-sm shadow-lg px-4 py-3 border border-gray-300 rounded-lg mb-4"
+            className="w-full text-xl sm:text-2xl font-semibold text-gray-800 placeholder-gray-400 outline-none bg-white/30 backdrop-blur-sm shadow-lg px-4 py-3 border border-gray-300 rounded-lg mb-4"
             required
           />
 
@@ -150,11 +159,12 @@ export default function AddPost() {
         </div>
 
         {/* Right: Post Settings */}
-        <div className="bg-white/30 backdrop-blur-sm shadow-lg border border-gray-200 rounded-lg p-6">
+        <div className="bg-white/30 backdrop-blur-sm shadow-lg border border-gray-200 rounded-lg p-4 sm:p-6">
           <h2 className="text-lg font-semibold mb-4">Post Settings</h2>
 
           <label className="block text-sm font-medium mb-1">Category</label>
           <select
+            required
             onChange={handleCategoryChange}
             className="w-full mb-3 px-4 py-2 rounded-md border border-gray-300"
           >
@@ -170,9 +180,20 @@ export default function AddPost() {
               value={newCategory}
               onChange={(e) => setNewCategory(e.target.value)}
               placeholder="Enter new category"
+              required
               className="w-full mb-3 px-4 py-2 rounded-md border border-gray-300"
             />
           )}
+
+          <label className="block text-sm font-medium mb-1">Status</label>
+          <select
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            className="w-full mb-3 px-4 py-2 rounded-md border border-gray-300"
+          >
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+          </select>
 
           <label className="block text-sm font-medium mb-1">Featured Image URL</label>
           <input

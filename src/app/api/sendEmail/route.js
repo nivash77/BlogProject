@@ -16,7 +16,7 @@ export async function POST(req) {
       port: process.env.NEXT_PUBLIC_SMTP_PORT,
       secure: false, 
       auth: {
-        user: process.env.NEXT_PUBLIC_SMTP_HOST,
+        user: process.env.NEXT_PUBLIC_SMTP_USER,
         pass: process.env.NEXT_PUBLIC_SMTP_PASSWORD,
       },
     });

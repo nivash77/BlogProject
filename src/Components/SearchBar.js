@@ -14,18 +14,18 @@ export const SearchBar = ({ onSearch }) => {
   };
 
   return (
-    <form className="flex items-center">
+    <form className="flex w-full items-center gap-2">
       <input
         type="text"
         value={searchTerm}
         onChange={handleSearch}
         placeholder="Search posts..."
-        className="search-input w-full px-4 py-2 text-black bg-white placeholder:text-gray-300  rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 shadow-sm"
+        className="search-input min-w-0 flex-1 px-4 py-2 text-black bg-white placeholder:text-gray-300  rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 shadow-sm"
       />
       <button
         type="button"
         onClick={handleSearch}
-        className="px-4 py-2 bg-teal-500 text-white rounded-md ml-2 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500"
+        className="min-h-11 shrink-0 px-4 py-2 bg-teal-500 text-white rounded-md hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500"
       >
         Search
       </button>

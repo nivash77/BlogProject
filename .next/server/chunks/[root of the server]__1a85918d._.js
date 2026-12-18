@@ -117,8 +117,7 @@ const PostSchema = new __TURBOPACK__imported__module__$5b$externals$5d2f$mongoos
         required: true
     },
     category: {
-        type: String,
-        required: true
+        type: String
     },
     commands: {
         type: [
@@ -149,7 +148,8 @@ const PostSchema = new __TURBOPACK__imported__module__$5b$externals$5d2f$mongoos
 }, {
     toJSON: {
         virtuals: true
-    }
+    },
+    timestamps: true
 });
 PostSchema.virtual('short_description').get(function() {
     return this.desc.substring(0, 60) + '...';
@@ -174,8 +174,8 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$Model$2f$PostModel$2e$js__$5
 async function PUT(req) {
     try {
         await (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$utils$2f$ConnectMongodb$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["ConnectMongodb"])();
-        const { id, command, username } = await req.json();
-        if (!id || !command || !username) {
+        const { id, command, username, index } = await req.json();
+        if (!id || !command || !username || !Number.isInteger(index) || index < 0) {
             return __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$server$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["NextResponse"].json({
                 message: 'All fields are required'
             }, {
@@ -189,23 +189,24 @@ async function PUT(req) {
                 status: 400
             });
         }
-        const updateResult = await __TURBOPACK__imported__module__$5b$project$5d2f$Model$2f$PostModel$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["default"].findOneAndUpdate({
-            _id: id,
-            'commands.username': username
-        }, {
-            $set: {
-                'commands.$.command': command
-            }
-        }, {
-            new: true
-        });
-        if (!updateResult) {
+        const post = await __TURBOPACK__imported__module__$5b$project$5d2f$Model$2f$PostModel$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["default"].findById(id);
+        if (!post) {
+            return __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$server$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["NextResponse"].json({
+                message: 'Post not found'
+            }, {
+                status: 404
+            });
+        }
+        const existingComment = post.commands[index];
+        if (!existingComment || existingComment.username !== username) {
             return __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$server$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["NextResponse"].json({
                 message: 'Comment not found or no changes made'
             }, {
                 status: 404
             });
         }
+        existingComment.command = command;
+        await post.save();
         return __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$server$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["NextResponse"].json({
             message: 'Comment updated successfully'
         }, {

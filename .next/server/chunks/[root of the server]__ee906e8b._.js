@@ -178,9 +178,9 @@ async function POST(req) {
         console.error("Error during login:", error);
         return Response.json({
             success: false,
-            message: error.message.startsWith("Invalid") ? "Invalid username or password" : "Internal server error"
+            message: (error.message || "").startsWith("Invalid") ? "Invalid username or password" : "Internal server error"
         }, {
-            status: 500
+            status: (error.message || "").startsWith("Invalid") ? 401 : 500
         });
     }
 }

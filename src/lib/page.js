@@ -1,6 +1,6 @@
 
 import PostDetails from "../app/post/[id]/page";
-import { getPostById } from "../../../lib/serverActions";
+import { getPostById } from "./serverActions";
 
 const Page = async ({ params }) => {
   const post = await getPostById(params.id);

@@ -46,8 +46,7 @@ const PostDetails = ()=>{
             if (!hasViewed) {
                 localStorage.setItem(viewKey, 'true');
             }
-            const url = `/api/post/${postId}?userId=${storedUsername}&newView=true`;
-            const response = await fetch(url);
+            const response = await fetch(`/api/post/${postId}?userId=${encodeURIComponent(storedUsername || '')}`);
             if (!response.ok) {
                 const errorData = await response.json();
                 throw new Error(errorData.message || 'Failed to fetch post');
@@ -72,10 +71,10 @@ const PostDetails = ()=>{
         if (!username) return alert("Please login to add a comment");
         if (!newComment.trim()) return alert("Comment cannot be empty");
         try {
-            const response = await fetch(`/api/addCommand`, {
-                method: "POST",
+            const response = await fetch('/api/addCommand', {
+                method: 'POST',
                 headers: {
-                    "Content-Type": "application/json"
+                    'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
                     postId,
@@ -89,7 +88,10 @@ const PostDetails = ()=>{
                     ...prev,
                     commands: [
                         ...prev.commands || [],
-                        added
+                        added.comment || {
+                            username,
+                            command: newComment
+                        }
                     ]
                 }));
             setNewComment("");
@@ -105,10 +107,10 @@ const PostDetails = ()=>{
         e.preventDefault();
         if (!editedComment.trim()) return alert("Comment cannot be empty");
         try {
-            const response = await fetch(`/api/updateCommand`, {
-                method: "PUT",
+            const response = await fetch('/api/updateCommand', {
+                method: 'PUT',
                 headers: {
-                    "Content-Type": "application/json"
+                    'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
                     id: postId,
@@ -167,7 +169,7 @@ const PostDetails = ()=>{
         children: "Loading..."
     }, void 0, false, {
         fileName: "[project]/src/app/post/[id]/page.js",
-        lineNumber: 142,
+        lineNumber: 141,
         columnNumber: 23
     }, this);
     if (error) return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -175,7 +177,7 @@ const PostDetails = ()=>{
         children: error
     }, void 0, false, {
         fileName: "[project]/src/app/post/[id]/page.js",
-        lineNumber: 143,
+        lineNumber: 142,
         columnNumber: 21
     }, this);
     if (!post) return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -183,38 +185,38 @@ const PostDetails = ()=>{
         children: "Post not found"
     }, void 0, false, {
         fileName: "[project]/src/app/post/[id]/page.js",
-        lineNumber: 144,
+        lineNumber: 143,
         columnNumber: 21
     }, this);
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-        className: "container mx-auto p-4 max-w-4xl",
+        className: "container mx-auto w-full max-w-4xl px-4 py-4 sm:px-6 sm:py-6",
         children: [
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                 className: "bg-white/30 backdrop-blur-md rounded-xl shadow-lg mb-6 border border-gray-100",
                 children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                    className: "flex flex-col md:flex-row gap-6 p-6",
+                    className: "flex flex-col gap-5 p-4 sm:p-6 md:flex-row md:gap-6",
                     children: [
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                             className: "md:w-1/2",
                             children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
                                 src: post.img || 'https://via.placeholder.com/800x400',
                                 alt: post.title,
-                                className: "w-full h-96 object-cover rounded-xl shadow-sm hover:shadow-md transition-shadow"
+                                className: "w-full h-64 sm:h-80 lg:h-96 object-cover rounded-xl shadow-sm hover:shadow-md transition-shadow"
                             }, void 0, false, {
                                 fileName: "[project]/src/app/post/[id]/page.js",
-                                lineNumber: 152,
+                                lineNumber: 151,
                                 columnNumber: 13
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/app/post/[id]/page.js",
-                            lineNumber: 151,
+                            lineNumber: 150,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                             className: "md:w-1/2 flex flex-col",
                             children: [
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                    className: "flex justify-between items-center mb-4",
+                                    className: "flex flex-wrap justify-between items-center gap-2 mb-4",
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                             className: "flex items-center gap-2",
@@ -226,12 +228,12 @@ const PostDetails = ()=>{
                                                         children: "👤"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/app/post/[id]/page.js",
-                                                        lineNumber: 162,
+                                                        lineNumber: 161,
                                                         columnNumber: 19
                                                     }, this)
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/post/[id]/page.js",
-                                                    lineNumber: 161,
+                                                    lineNumber: 160,
                                                     columnNumber: 17
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -239,13 +241,13 @@ const PostDetails = ()=>{
                                                     children: post.author
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/post/[id]/page.js",
-                                                    lineNumber: 164,
+                                                    lineNumber: 163,
                                                     columnNumber: 17
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/app/post/[id]/page.js",
-                                            lineNumber: 160,
+                                            lineNumber: 159,
                                             columnNumber: 15
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -253,21 +255,21 @@ const PostDetails = ()=>{
                                             children: new Date(post.date).toLocaleDateString()
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/post/[id]/page.js",
-                                            lineNumber: 166,
+                                            lineNumber: 165,
                                             columnNumber: 15
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/post/[id]/page.js",
-                                    lineNumber: 159,
+                                    lineNumber: 158,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h1", {
-                                    className: "text-3xl font-bold mb-4 text-gray-900",
+                                    className: "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight mb-4 text-gray-900",
                                     children: post.title
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/post/[id]/page.js",
-                                    lineNumber: 168,
+                                    lineNumber: 167,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -277,7 +279,7 @@ const PostDetails = ()=>{
                                     }
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/post/[id]/page.js",
-                                    lineNumber: 169,
+                                    lineNumber: 168,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -288,13 +290,13 @@ const PostDetails = ()=>{
                                             children: post.views || 0
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/post/[id]/page.js",
-                                            lineNumber: 170,
+                                            lineNumber: 169,
                                             columnNumber: 66
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/post/[id]/page.js",
-                                    lineNumber: 170,
+                                    lineNumber: 169,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -305,37 +307,37 @@ const PostDetails = ()=>{
                                             children: post.category || 'N/A'
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/post/[id]/page.js",
-                                            lineNumber: 171,
+                                            lineNumber: 170,
                                             columnNumber: 65
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/post/[id]/page.js",
-                                    lineNumber: 171,
+                                    lineNumber: 170,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/post/[id]/page.js",
-                            lineNumber: 158,
+                            lineNumber: 157,
                             columnNumber: 11
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/app/post/[id]/page.js",
-                    lineNumber: 150,
+                    lineNumber: 149,
                     columnNumber: 9
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/src/app/post/[id]/page.js",
-                lineNumber: 149,
+                lineNumber: 148,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                 className: "bg-white/30 backdrop-blur-md rounded-xl shadow-lg border border-gray-100",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "p-6 border-b",
+                        className: "p-4 sm:p-6 border-b",
                         children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h2", {
                             className: "text-xl font-semibold text-gray-900",
                             children: [
@@ -345,12 +347,12 @@ const PostDetails = ()=>{
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/post/[id]/page.js",
-                            lineNumber: 179,
+                            lineNumber: 178,
                             columnNumber: 11
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/src/app/post/[id]/page.js",
-                        lineNumber: 178,
+                        lineNumber: 177,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -369,17 +371,17 @@ const PostDetails = ()=>{
                                                     children: "👤"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/post/[id]/page.js",
-                                                    lineNumber: 191,
+                                                    lineNumber: 190,
                                                     columnNumber: 23
                                                 }, this)
                                             }, void 0, false, {
                                                 fileName: "[project]/src/app/post/[id]/page.js",
-                                                lineNumber: 190,
+                                                lineNumber: 189,
                                                 columnNumber: 21
                                             }, this)
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/post/[id]/page.js",
-                                            lineNumber: 189,
+                                            lineNumber: 188,
                                             columnNumber: 19
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -393,7 +395,7 @@ const PostDetails = ()=>{
                                                             children: command.username
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/app/post/[id]/page.js",
-                                                            lineNumber: 196,
+                                                            lineNumber: 195,
                                                             columnNumber: 23
                                                         }, this),
                                                         username === command.username && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -406,12 +408,12 @@ const PostDetails = ()=>{
                                                                         className: "w-4 h-4"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/app/post/[id]/page.js",
-                                                                        lineNumber: 200,
+                                                                        lineNumber: 199,
                                                                         columnNumber: 29
                                                                     }, this)
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/app/post/[id]/page.js",
-                                                                    lineNumber: 199,
+                                                                    lineNumber: 198,
                                                                     columnNumber: 27
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -421,24 +423,24 @@ const PostDetails = ()=>{
                                                                         className: "w-4 h-4"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/app/post/[id]/page.js",
-                                                                        lineNumber: 203,
+                                                                        lineNumber: 202,
                                                                         columnNumber: 29
                                                                     }, this)
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/app/post/[id]/page.js",
-                                                                    lineNumber: 202,
+                                                                    lineNumber: 201,
                                                                     columnNumber: 27
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/app/post/[id]/page.js",
-                                                            lineNumber: 198,
+                                                            lineNumber: 197,
                                                             columnNumber: 25
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/app/post/[id]/page.js",
-                                                    lineNumber: 195,
+                                                    lineNumber: 194,
                                                     columnNumber: 21
                                                 }, this),
                                                 editingCommentIndex === index ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
@@ -453,7 +455,7 @@ const PostDetails = ()=>{
                                                             className: "w-full py-2 px-4 rounded-full bg-white placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/app/post/[id]/page.js",
-                                                            lineNumber: 210,
+                                                            lineNumber: 209,
                                                             columnNumber: 25
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -462,7 +464,7 @@ const PostDetails = ()=>{
                                                             children: "Save"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/app/post/[id]/page.js",
-                                                            lineNumber: 217,
+                                                            lineNumber: 216,
                                                             columnNumber: 25
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -475,49 +477,49 @@ const PostDetails = ()=>{
                                                             children: "Cancel"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/app/post/[id]/page.js",
-                                                            lineNumber: 218,
+                                                            lineNumber: 217,
                                                             columnNumber: 25
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/app/post/[id]/page.js",
-                                                    lineNumber: 209,
+                                                    lineNumber: 208,
                                                     columnNumber: 23
                                                 }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
                                                     className: "text-gray-800 text-sm",
                                                     children: command.command
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/post/[id]/page.js",
-                                                    lineNumber: 221,
+                                                    lineNumber: 220,
                                                     columnNumber: 23
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/app/post/[id]/page.js",
-                                            lineNumber: 194,
+                                            lineNumber: 193,
                                             columnNumber: 19
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/post/[id]/page.js",
-                                    lineNumber: 188,
+                                    lineNumber: 187,
                                     columnNumber: 17
                                 }, this)
                             }, index, false, {
                                 fileName: "[project]/src/app/post/[id]/page.js",
-                                lineNumber: 187,
+                                lineNumber: 186,
                                 columnNumber: 15
                             }, this)) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                             className: "p-4 text-gray-700",
                             children: "No comments yet."
                         }, void 0, false, {
                             fileName: "[project]/src/app/post/[id]/page.js",
-                            lineNumber: 228,
+                            lineNumber: 227,
                             columnNumber: 13
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/src/app/post/[id]/page.js",
-                        lineNumber: 184,
+                        lineNumber: 183,
                         columnNumber: 9
                     }, this),
                     username ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
@@ -532,7 +534,7 @@ const PostDetails = ()=>{
                                 className: "flex-grow py-2 px-4 rounded-full bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all"
                             }, void 0, false, {
                                 fileName: "[project]/src/app/post/[id]/page.js",
-                                lineNumber: 235,
+                                lineNumber: 234,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -541,32 +543,32 @@ const PostDetails = ()=>{
                                 children: "Post"
                             }, void 0, false, {
                                 fileName: "[project]/src/app/post/[id]/page.js",
-                                lineNumber: 242,
+                                lineNumber: 241,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/app/post/[id]/page.js",
-                        lineNumber: 234,
+                        lineNumber: 233,
                         columnNumber: 11
                     }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                         className: "p-4 text-center text-gray-500",
                         children: "Please login to add comments."
                     }, void 0, false, {
                         fileName: "[project]/src/app/post/[id]/page.js",
-                        lineNumber: 245,
+                        lineNumber: 244,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/app/post/[id]/page.js",
-                lineNumber: 177,
+                lineNumber: 176,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/app/post/[id]/page.js",
-        lineNumber: 148,
+        lineNumber: 147,
         columnNumber: 3
     }, this);
 };
