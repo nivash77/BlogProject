@@ -127,7 +127,7 @@ async function handle(req, method) {
     await user.save();
     try {
       await sendNotificationEmail({ to: user.email, subject: 'Verify your email', text: `Hi ${user.username},\n\nYour email verification OTP is: ${otp}\nThis OTP expires in 10 minutes.` });
-    } catch (e) {
+    } catch {
       return json({ success: false, message: 'Failed to send verification email. Please try again.' }, 500);
     }
     return json({ success: true, message: 'Verification OTP sent to your email.' });

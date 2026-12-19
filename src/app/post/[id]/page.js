@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Edit2, Eye, Trash2, Heart, Bookmark, Share2, Clock, ArrowLeft, MessageCircle, ChevronRight } from "lucide-react";
+import { Edit2, Eye, Trash2, Heart, Bookmark, Share2, Clock, ArrowLeft, MessageCircle} from "lucide-react";
 import { toast } from "react-toastify";
 import { apiFetch, authHeaders, getToken } from "@/utils/api";
 import { isLoggedIn } from "@/utils/auth";

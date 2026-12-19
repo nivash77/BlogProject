@@ -15,7 +15,7 @@ import { Color } from '@tiptap/extension-color';
 import FontSize from '@tiptap/extension-font-size';
 import DashboardShell from '@/components/dashboard/DashboardShell';
 import { apiFetch, getStoredUser, getToken } from '@/utils/api';
-import { Sparkles, Image as ImageIcon, Tag, Calendar, Link2, FileText, Eye, CheckCircle2, Circle, Wand2 } from 'lucide-react';
+import { Image as ImageIcon, Tag, Calendar, Link2, FileText, Eye, CheckCircle2, Circle, Wand2 } from 'lucide-react';
 
 const inputClass = "w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10";
 function slugify(text = '') { return text.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-'); }
@@ -82,7 +82,6 @@ export default function EditDashboardPostPage() {
     { ok: !!post.category.trim(), label: 'Category selected' },
     { ok: post.excerpt.trim().length >= 20 || words >= 30, label: 'Excerpt ready' },
   ];
-  const doneCount = checklist.filter((c) => c.ok).length;
 
   const applyTag = (value) => {
     const parts = String(post.tags || '').split(',').map((t) => t.trim()).filter(Boolean);

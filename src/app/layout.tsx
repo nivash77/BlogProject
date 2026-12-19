@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/Components/Navbar";
-import { Footer } from "../Components/Footer";
-import ClientLayout from "../Components/ClientLayout";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "../components/Footer";
+import ClientLayout from "../components/ClientLayout";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

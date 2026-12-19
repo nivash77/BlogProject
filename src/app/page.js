@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { isLoggedIn } from "../utils/auth";
 import { ArrowRight, Eye, Plus } from "lucide-react";
-import { SearchBar } from "../Components/SearchBar";
+import { SearchBar } from "../components/SearchBar";
 
 function formatDate(value) {
   if (!value) return "";
@@ -85,10 +85,12 @@ export default function Home() {
   };
 
   const handleSearch = (query) => {
+    setSearchQuery(query);
+    const q = (query || '').toLowerCase();
     const filtered = posts.filter(
       (post) =>
-        post.title.toLowerCase().includes(query.toLowerCase()) ||
-        post.short_description?.toLowerCase().includes(query.toLowerCase())
+        (post.title || '').toLowerCase().includes(q) ||
+        (post.short_description || post.excerpt || post.desc || '').toLowerCase().includes(q)
     );
     setFilteredPosts(filtered);
   };
