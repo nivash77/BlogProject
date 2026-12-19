@@ -1,28 +1,16 @@
 'use client';
-import { useState, useEffect } from 'react';
+
+import { useEffect, useState } from 'react';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 export default function ClientLayout({ children }) {
-  const [backgroundImage, setBackgroundImage] = useState('');
-  const backgroundImages = [
-    'https://ik.imagekit.io/qd01l9yk3p/ProjectMern%20image/seaimage.jpg?updatedAt=1745261187018',
-    
-     'https://ik.imagekit.io/qd01l9yk3p/ProjectMern%20image/8761e21a-860c-4389-9343-fc837c91cb25_large.webp?updatedAt=1745261577349',
-     'https://ik.imagekit.io/qd01l9yk3p/ProjectMern%20image/seasea.png?updatedAt=1745261577330',
-    
-  ];
-  useEffect(() => {
-    const randomImage = backgroundImages[Math.floor(Math.random() * backgroundImages.length)];
-    setBackgroundImage(randomImage);
-  }, []);
-
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
   return (
-    <div
-      className="min-h-screen bg-gray-100 bg-cover bg-center bg-fixed"
-      style={{
-        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url(${backgroundImage})`,
-      }}
-    >
+    <div className="min-h-screen flex flex-col bg-paper text-ink">
       {children}
+      {mounted ? <ToastContainer position="top-right" autoClose={2600} hideProgressBar={false} newestOnTop closeOnClick pauseOnHover theme="light" /> : null}
     </div>
   );
 }

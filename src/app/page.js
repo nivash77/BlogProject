@@ -2,20 +2,36 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { isLoggedIn } from "../utils/auth";
-import { Plus } from "lucide-react";
+import { ArrowRight, Eye, Plus } from "lucide-react";
 import { SearchBar } from "../Components/SearchBar";
-import { IoEye } from "react-icons/io5";
+
+function formatDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+function readingTimeFromHtml(html = "") {
+  const words = String(html || "").replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 220));
+}
 
 export default function Home() {
   const [posts, setPosts] = useState([]);
   const [filteredPosts, setFilteredPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [mounted, setMounted] = useState(false);
+
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [categories, setCategories] = useState(["All"]);
   const [selectedCategory, setSelectedCategory] = useState("All");
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     fetchCategories();
@@ -63,7 +79,6 @@ export default function Home() {
   };
 
   const handleSearch = (query) => {
-    setSearchQuery(query);
     const filtered = posts.filter(
       (post) =>
         post.title.toLowerCase().includes(query.toLowerCase()) ||
@@ -75,139 +90,196 @@ export default function Home() {
   const handleCategoryChange = (category) => {
     setSelectedCategory(category);
     setCurrentPage(1);
-    setSearchQuery("");
   };
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-8 text-center">
-        <h2 className="text-4xl font-bold text-white">Loading...</h2>
+      <div className="mx-auto max-w-6xl px-5 py-24">
+        <p className="text-lg text-stone-500">Loading posts…</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="container mx-auto px-4 py-8 text-center">
-        <h2 className="text-4xl font-bold text-red-500">Error</h2>
-        <p className="text-gray-200 mt-2">{error}</p>
+      <div className="mx-auto max-w-6xl px-5 py-24">
+        <h1 className="text-3xl font-bold tracking-tight">Posts could not be loaded</h1>
+        <p className="mt-3 text-stone-600">
+          {error} — check that the API server is running, then reload this page.
+        </p>
       </div>
     );
   }
 
+  const lead = filteredPosts[0];
+  const archive = filteredPosts.slice(1);
+  const loggedIn = mounted && isLoggedIn();
+
   return (
-    <div className="min-h-screen">
-      <main className="container mx-auto max-w-6xl px-4 py-16 text-center">
-        <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
-          Welcome to Our Blog
-        </h2>
-        <p className="text-lg text-gray-200 max-w-2xl mx-auto">
+    <div className="mx-auto max-w-6xl px-5">
+      {/* Opening with floating gradient orbs */}
+      <section className="relative pt-10 pb-12 md:pt-16 md:pb-16">
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="floaty absolute -top-10 right-[12%] h-56 w-56 rounded-full bg-gradient-to-br from-orange-400/50 to-amber-300/40 blur-3xl" />
+          <div className="floaty absolute top-24 left-[4%] h-40 w-40 rounded-full bg-gradient-to-br from-amber-300/50 to-orange-500/30 blur-3xl [animation-delay:1.2s]" />
+        </div>
+        <h1 className="relative text-5xl md:text-7xl font-bold tracking-tight leading-[0.98] text-ink max-w-3xl">
+          Welcome to <span className="text-gradient">our blog</span>
+        </h1>
+        <p className="relative mt-5 text-lg leading-relaxed text-stone-600 max-w-xl">
           Discover the latest insights and stories that inspire and inform.
         </p>
-      </main>
+      </section>
 
-      <div className="container mx-auto max-w-6xl px-4 mb-6 flex flex-col md:flex-row items-center gap-4">
-        <select
-          value={selectedCategory}
-          onChange={(e) => handleCategoryChange(e.target.value)}
-          className="px-4 py-2 rounded bg-white/30 backdrop-blur-md shadow-md text-gray-800"
-        >
+      {/* Category pills + search */}
+      <section className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <nav className="flex flex-wrap gap-2" aria-label="Categories">
           {categories.map((cat) => (
-            <option key={cat} value={cat}>
+            <button
+              key={cat}
+              onClick={() => handleCategoryChange(cat)}
+              className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-300 active:scale-95 ${
+                selectedCategory === cat
+                  ? "btn-gradient text-white"
+                  : "glass text-stone-600 hover:text-ink"
+              }`}
+            >
               {cat}
-            </option>
+            </button>
           ))}
-        </select>
-
-        <div className="w-full max-w-md">
+        </nav>
+        <div className="w-full md:max-w-xs">
           <SearchBar onSearch={handleSearch} />
         </div>
-      </div>
+      </section>
 
-      <div className="container mx-auto max-w-6xl px-4 mb-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {Array.isArray(filteredPosts) && filteredPosts.length > 0 ? (
-            filteredPosts.map((post) => (
-              <Link href={`/post/${post.id}`} key={post.id}>
-                <div className="bg-white/30 backdrop-blur-md shadow-md rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300">
-                  <img
-                    className="w-full h-48 object-cover object-center rounded-t-lg"
-                    src={post.img || "https://via.placeholder.com/400x200"}
-                    alt={post.title}
-                  />
-                  <div className="p-6">
-                    <h3 className="text-xl font-bold text-gray-800 mb-2 hover:text-teal-500 transition-colors duration-200">
+      {filteredPosts.length > 0 ? (
+        <>
+          {/* Lead story — large 3D card */}
+          {lead && (
+            <article className="card3d group mt-10 grid overflow-hidden rounded-[2rem] border border-white/70 bg-white/80 backdrop-blur-xl md:grid-cols-12">
+              <Link href={`/post/${lead.id}`} className="relative block overflow-hidden md:col-span-7">
+                <img
+                  className="h-full w-full aspect-[4/3] md:aspect-auto object-cover transition-transform duration-700 group-hover:scale-105"
+                  src={lead.img || "https://via.placeholder.com/800x600"}
+                  alt={lead.title}
+                />
+                <span className="btn-gradient absolute left-4 top-4 rounded-full px-3.5 py-1.5 text-xs font-bold text-white shadow-lg">
+                  {lead.category}
+                </span>
+              </Link>
+              <div className="flex flex-col justify-center p-7 md:col-span-5 md:p-9">
+                <p className="text-sm text-stone-500 flex flex-wrap items-center gap-3">
+                  {formatDate(lead.date) && <time dateTime={lead.date}>{formatDate(lead.date)}</time>}
+                  <span className="flex items-center gap-1.5">
+                    <Eye className="w-4 h-4" /> {lead.views || 0}
+                  </span>
+                  <span>{readingTimeFromHtml(lead.desc)} min read</span>
+                </p>
+                <Link href={`/post/${lead.id}`}>
+                  <h2 className="mt-3 text-3xl md:text-4xl font-bold tracking-tight leading-tight text-ink group-hover:text-accent transition-colors">
+                    {lead.title}
+                  </h2>
+                </Link>
+                <p className="mt-4 text-stone-600 line-clamp-3 leading-relaxed">
+                  {lead.short_description || (lead.desc || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)}
+                </p>
+                <p className="mt-4 text-sm text-stone-500">by {lead.author}</p>
+                <Link
+                  href={`/post/${lead.id}`}
+                  className="mt-6 inline-flex w-fit items-center gap-2 rounded-full px-5 py-2.5 btn-gradient text-sm font-semibold text-white transition-transform active:scale-95"
+                >
+                  Read story <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </article>
+          )}
+
+          {/* Archive — 3D cards */}
+          {archive.length > 0 && (
+            <section aria-label="More posts" className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {archive.map((post) => (
+                <Link
+                  key={post.id}
+                  href={`/post/${post.id}`}
+                  className="card3d group block overflow-hidden rounded-3xl border border-white/70 bg-white/80 backdrop-blur-xl"
+                >
+                  <div className="relative overflow-hidden">
+                    <img
+                      className="h-48 w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      src={post.img || "https://via.placeholder.com/400x200"}
+                      alt={post.title}
+                    />
+                    <span className="absolute left-3 top-3 rounded-full bg-white/85 backdrop-blur px-3 py-1 text-xs font-bold text-orange-800 shadow">
+                      {post.category}
+                    </span>
+                  </div>
+                  <div className="p-5">
+                    <p className="flex flex-wrap items-center gap-3 text-xs text-stone-500">
+                      {formatDate(post.date) && <time dateTime={post.date}>{formatDate(post.date)}</time>}
+                      <span className="flex items-center gap-1">
+                        <Eye className="w-3.5 h-3.5" /> {post.views || 0}
+                      </span>
+                      <span>{readingTimeFromHtml(post.desc)} min read</span>
+                    </p>
+                    <h3 className="mt-2 text-xl font-bold tracking-tight leading-snug text-ink group-hover:text-accent transition-colors line-clamp-2">
                       {post.title}
                     </h3>
-                    <p
-                      className="text-gray-600 line-clamp-3"
-                      dangerouslySetInnerHTML={{
-                        __html:
-                          post.desc?.length > 60
-                            ? `${post.desc.substring(0, 60)}...`
-                            : post.desc,
-                      }}
-                    ></p>
-                    <h2 className="flex justify-end items-center gap-1 text-gray-600 text-sm mt-2">
-                      <IoEye className="text-xl" />
-                      {post.views}
-                    </h2>
+                    <p className="mt-2 text-sm text-stone-600 line-clamp-2 leading-relaxed">
+                      {post.short_description || (post.desc || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120)}
+                    </p>
+                    <p className="mt-4 text-sm text-stone-500">by {post.author}</p>
                   </div>
-                </div>
-              </Link>
-            ))
-          ) : (
-            <p className="text-white text-center col-span-full">
-              No posts found.
-            </p>
+                </Link>
+              ))}
+            </section>
           )}
-        </div>
-      </div>
+        </>
+      ) : (
+        <p className="py-16 text-lg text-stone-500">
+          No posts found. Try another category or search term.
+        </p>
+      )}
 
-      <div className="flex justify-center items-center gap-4 pb-10">
+      {/* Pagination */}
+      <div className="flex items-center justify-center gap-4 py-12">
         <button
-          onClick={() => {
-            const prev = Math.max(currentPage - 1, 1);
-            setCurrentPage(prev);
-          }}
+          onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
           disabled={currentPage === 1}
-          className="px-4 py-2 bg-gray-700 text-white rounded disabled:opacity-50"
+          className="glass px-5 py-2.5 text-sm font-semibold rounded-full text-ink transition-transform active:scale-95 disabled:opacity-40"
         >
           Previous
         </button>
-        <span className="text-white">
+        <span className="text-sm text-stone-600 tabular-nums">
           Page {currentPage} of {totalPages}
         </span>
         <button
-          onClick={() => {
-            const next = Math.min(currentPage + 1, totalPages);
-            setCurrentPage(next);
-          }}
+          onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
           disabled={currentPage === totalPages}
-          className="px-4 py-2 bg-gray-700 text-white rounded disabled:opacity-50"
+          className="glass px-5 py-2.5 text-sm font-semibold rounded-full text-ink transition-transform active:scale-95 disabled:opacity-40"
         >
           Next
         </button>
       </div>
 
-      <div className="container mx-auto max-w-6xl px-4 pb-12 flex justify-center">
-        {isLoggedIn() ? (
+      {/* Write CTA */}
+      <div className="flex justify-center pb-20">
+        {loggedIn ? (
           <Link
-            href="/AddPost"
-            className="flex items-center justify-center gap-2 w-full sm:w-64 h-12 bg-green-500 text-white font-bold rounded-md hover:bg-green-700 focus:ring-2 focus:ring-green-500 transition-colors duration-200"
+            href="/dashboard/posts/new"
+            className="btn-gradient inline-flex items-center justify-center gap-2 px-7 h-13 py-3.5 text-white font-semibold rounded-full transition-transform active:scale-95"
           >
-            <Plus className="w-5 h-5" /> Add Post
+            <Plus className="w-5 h-5" /> Write a post
           </Link>
         ) : (
           <Link
             href="/Login"
-            className="flex items-center justify-center gap-2 w-full sm:w-64 h-12 bg-blue-500 text-white font-bold rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 transition-colors duration-200"
+            className="glass inline-flex items-center justify-center px-7 py-3.5 text-ink font-semibold rounded-full transition-transform active:scale-95"
           >
-            Login to Add Post
+            Log in to write
           </Link>
         )}
       </div>
     </div>
   );
 }
-
