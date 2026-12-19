@@ -584,16 +584,57 @@ async function handle(req, method) {
   // ADMIN
   if (path === 'admin/stats' && method === 'GET') {
     const auth = await requireAdmin(req); if (auth.error) return auth.error;
-    const [usersCount, postsCount, publishedCount, draftCount, scheduledCount, posts] = await Promise.all([
+    const [usersCount, postsCount, publishedCount, draftCount, scheduledCount, posts, users] = await Promise.all([
       UserModel.countDocuments(), PostModel.countDocuments(),
       PostModel.countDocuments({ $or: [{ status: 'published' }, { status: { $exists: false } }] }),
       PostModel.countDocuments({ status: 'draft' }), PostModel.countDocuments({ status: 'scheduled' }),
-      PostModel.find({}, 'views likes commands status').lean(),
+      PostModel.find({}, 'title author authorId views likes commands status category createdAt date').lean(),
+      UserModel.find({}, 'username createdAt role isActive').lean(),
     ]);
     const totalViews = posts.reduce((s, p) => s + (Number(p.views) || 0), 0);
     const totalLikes = posts.reduce((s, p) => s + (Number(p.likes) || 0), 0);
     const totalComments = posts.reduce((s, p) => s + (Array.isArray(p.commands) ? p.commands.length : 0), 0);
-    return json({ success: true, stats: { usersCount, postsCount, publishedCount, draftCount, scheduledCount, totalViews, totalLikes, totalComments } });
+
+    const byMonth = {};
+    for (const p of posts) {
+      const d = p.createdAt ? new Date(p.createdAt) : (p.date ? new Date(p.date) : null);
+      if (!d || Number.isNaN(d.getTime())) continue;
+      const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+      if (!byMonth[key]) byMonth[key] = { month:key, posts:0, views:0, likes:0, comments:0 };
+      byMonth[key].posts += 1;
+      byMonth[key].views += Number(p.views)||0;
+      byMonth[key].likes += Number(p.likes)||0;
+      byMonth[key].comments += Array.isArray(p.commands) ? p.commands.length : 0;
+    }
+    const monthly = Object.values(byMonth).sort((a,b)=>a.month.localeCompare(b.month)).slice(-6);
+
+    const byAuthorMap = {};
+    for (const p of posts) {
+      const name = p.author || 'Unknown';
+      if (!byAuthorMap[name]) byAuthorMap[name] = { author:name, posts:0, views:0, likes:0, comments:0 };
+      byAuthorMap[name].posts += 1;
+      byAuthorMap[name].views += Number(p.views)||0;
+      byAuthorMap[name].likes += Number(p.likes)||0;
+      byAuthorMap[name].comments += Array.isArray(p.commands) ? p.commands.length : 0;
+    }
+    const byAuthor = Object.values(byAuthorMap).sort((a,b)=>b.posts-a.posts || b.views-a.views).slice(-10);
+
+    const byCategoryMap = {};
+    for (const p of posts) {
+      const c = p.category || 'Uncategorized';
+      byCategoryMap[c] = (byCategoryMap[c] || 0) + 1;
+    }
+    const byCategory = Object.entries(byCategoryMap).map(([category,count])=>({category,count})).sort((a,b)=>b.count-a.count);
+
+    const topPosts = [...posts].sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0)).slice(0,8).map(p=>({
+      id:String(p._id), title:p.title, author:p.author||'Unknown', views:Number(p.views)||0, likes:Number(p.likes)||0, comments:Array.isArray(p.commands)?p.commands.length:0, status:p.status||'published', category:p.category||'-'
+    }));
+
+    const recentUsers = [...users].sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)).slice(0,6).map(u=>({
+      username:u.username, role:u.role||'user', isActive:u.isActive!==false, createdAt:u.createdAt
+    }));
+
+    return json({ success: true, stats: { usersCount, postsCount, publishedCount, draftCount, scheduledCount, totalViews, totalLikes, totalComments }, monthly, byAuthor, byCategory, topPosts, recentUsers });
   }
   if (path === 'admin/users' && method === 'GET') {
     const auth = await requireAdmin(req); if (auth.error) return auth.error;

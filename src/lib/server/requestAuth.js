@@ -15,7 +15,7 @@ export async function getAuthUser(req) {
     const secret = process.env.JWT_SECRET || 'dev-secret-change-me';
     const payload = jwt.verify(token, secret);
     await connectDB();
-    const user = await UserModel.findById(payload.id).select('_id username email DOB role isActive');
+    const user = await UserModel.findById(payload.id).select('_id username email DOB role isActive avatar');
     if (!user || user.isActive === false) return null;
     return user;
   } catch {

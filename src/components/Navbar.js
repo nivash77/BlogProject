@@ -24,6 +24,7 @@ export const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [username, setUsername] = useState('');
+  const [avatar, setAvatar] = useState('');
   const [loggedIn, setLoggedIn] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -36,6 +37,14 @@ export const Navbar = () => {
     const active = isLoggedIn();
     setLoggedIn(active);
     setUsername(active ? localStorage.getItem('username') || '' : '');
+    if (active) {
+      try {
+        const u = JSON.parse(localStorage.getItem('user') || 'null');
+        setAvatar(u?.avatar || '');
+      } catch { setAvatar(''); }
+    } else {
+      setAvatar('');
+    }
   }, []);
 
   useEffect(() => {
@@ -108,6 +117,7 @@ export const Navbar = () => {
     logout();
     setLoggedIn(false);
     setUsername('');
+    setAvatar('');
     setUnreadCount(0);
     setIsDropdownOpen(false);
     setIsMobileMenuOpen(false);
@@ -243,15 +253,19 @@ export const Navbar = () => {
                   aria-haspopup="menu"
                   aria-expanded={isDropdownOpen}
                 >
-                  <span
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white"
-                    style={{
-                      background: 'linear-gradient(145deg, #fb923c, #ea580c 60%, #c2410c)',
-                      boxShadow: '0 8px 14px -8px rgba(234,88,12,0.75), inset 0 1px 0 rgba(255,255,255,0.4)',
-                    }}
-                  >
-                    {initial}
-                  </span>
+                  {avatar ? (
+                    <img src={avatar} alt={username || 'User'} className="h-8 w-8 rounded-full object-cover border border-orange-200" />
+                  ) : (
+                    <span
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white"
+                      style={{
+                        background: 'linear-gradient(145deg, #fb923c, #ea580c 60%, #c2410c)',
+                        boxShadow: '0 8px 14px -8px rgba(234,88,12,0.75), inset 0 1px 0 rgba(255,255,255,0.4)',
+                      }}
+                    >
+                      {initial}
+                    </span>
+                  )}
                   <span className="max-w-24 truncate text-sm font-semibold text-ink">{username}</span>
                   <ChevronDown className={`h-4 w-4 text-stone-500 transition-transform duration-300 ${isDropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
@@ -276,15 +290,19 @@ export const Navbar = () => {
                   <div className="mb-1 rounded-xl border border-orange-100/80 bg-gradient-to-br from-orange-50/90 to-amber-50/70 px-3 py-3">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-500">Signed in as</p>
                     <div className="mt-2 flex items-center gap-3">
-                      <span
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
-                        style={{
-                          background: 'linear-gradient(145deg, #fb923c, #ea580c 60%, #c2410c)',
-                          boxShadow: '0 10px 18px -10px rgba(234,88,12,0.75), inset 0 1px 0 rgba(255,255,255,0.4)',
-                        }}
-                      >
-                        {initial}
-                      </span>
+                      {avatar ? (
+                        <img src={avatar} alt={username || 'User'} className="h-10 w-10 shrink-0 rounded-full object-cover border border-orange-200" />
+                      ) : (
+                        <span
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
+                          style={{
+                            background: 'linear-gradient(145deg, #fb923c, #ea580c 60%, #c2410c)',
+                            boxShadow: '0 10px 18px -10px rgba(234,88,12,0.75), inset 0 1px 0 rgba(255,255,255,0.4)',
+                          }}
+                        >
+                          {initial}
+                        </span>
+                      )}
                       <div className="min-w-0">
                         <p className="truncate text-sm font-bold text-ink">{username}</p>
                         <p className="text-xs text-stone-500">Ready to write</p>
@@ -399,15 +417,19 @@ export const Navbar = () => {
               <>
                 <div className="my-1 h-px bg-stone-900/10" />
                 <div className="flex items-center gap-3 px-3 py-2">
-                  <span
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
-                    style={{
-                      background: 'linear-gradient(145deg, #fb923c, #ea580c 60%, #c2410c)',
-                      boxShadow: '0 8px 14px -8px rgba(234,88,12,0.75), inset 0 1px 0 rgba(255,255,255,0.4)',
-                    }}
-                  >
-                    {initial}
-                  </span>
+                  {avatar ? (
+                    <img src={avatar} alt={username || 'User'} className="h-9 w-9 shrink-0 rounded-full object-cover border border-orange-200" />
+                  ) : (
+                    <span
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
+                      style={{
+                        background: 'linear-gradient(145deg, #fb923c, #ea580c 60%, #c2410c)',
+                        boxShadow: '0 8px 14px -8px rgba(234,88,12,0.75), inset 0 1px 0 rgba(255,255,255,0.4)',
+                      }}
+                    >
+                      {initial}
+                    </span>
+                  )}
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold text-ink">{username}</p>
                     <p className="text-xs text-stone-500">Signed in</p>
