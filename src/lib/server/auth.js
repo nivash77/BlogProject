@@ -16,4 +16,5 @@ export const safeUser = (user) => ({
   DOB: user.DOB || user.dob || '',
   role: user.role || 'user',
   isActive: user.isActive !== false,
+  avatar: user.avatar || '',
 });

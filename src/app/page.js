@@ -28,6 +28,7 @@ export default function Home() {
   const [totalPages, setTotalPages] = useState(1);
   const [categories, setCategories] = useState(["All"]);
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     setMounted(true);
@@ -38,12 +39,15 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    fetchPosts(currentPage, selectedCategory);
-  }, [currentPage, selectedCategory]);
+    const t = setTimeout(() => {
+      fetchPosts(currentPage, selectedCategory, searchQuery);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [currentPage, selectedCategory, searchQuery]);
 
   const fetchCategories = async () => {
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/Categories`);
+      const res = await fetch(`/api/Categories`);
       const data = await res.json();
 
       if (Array.isArray(data.categories)) {
@@ -58,12 +62,14 @@ export default function Home() {
     }
   };
 
-  const fetchPosts = async (page, category) => {
+  const fetchPosts = async (page, category, search = "") => {
     setLoading(true);
+    setError(null);
     try {
       const categoryQuery = category !== "All" ? `&category=${category}` : "";
+      const searchParam = search.trim() ? `&search=${encodeURIComponent(search.trim())}` : "";
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/posts?page=${page}${categoryQuery}`
+        `/api/posts?page=${page}${categoryQuery}${searchParam}`
       );
       if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
       const { posts = [], totalPages = 1 } = await res.json();

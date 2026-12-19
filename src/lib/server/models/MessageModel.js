@@ -1,4 +1,4 @@
-﻿import mongoose from 'mongoose';
+import mongoose from 'mongoose';
 const { Schema, model, models } = mongoose;
 
 const messageSchema = new Schema({

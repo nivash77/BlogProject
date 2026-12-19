@@ -1,4 +1,4 @@
-﻿export default async function sitemap() {
+export default async function sitemap() {
   const site = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
   const api = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
   const staticRoutes = ['', '/about', '/Login', '/Signup'].map((p) => ({

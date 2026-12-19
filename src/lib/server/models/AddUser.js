@@ -10,6 +10,7 @@ const addUserSchema = new Schema({
   DOB: { type: String, required: true },
   role: { type: String, enum: ['user', 'admin'], default: 'user' },
   isActive: { type: Boolean, default: true },
+  avatar: { type: String, default: '' },
   emailVerified: { type: Boolean, default: false },
   emailOtp: { type: String, select: false },
   emailOtpExpires: { type: Date },

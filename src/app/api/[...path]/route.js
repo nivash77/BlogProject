@@ -202,7 +202,7 @@ async function handle(req, method) {
   }
   if (path === 'users/me' && method === 'PUT') {
     const auth = await requireAuth(req); if (auth.error) return auth.error;
-    const { email, DOB, dob } = body;
+    const { email, DOB, dob, avatar } = body;
     const nextEmail = email?.trim();
     const nextDob = DOB || dob;
     const update = { DOB: nextDob || auth.user.DOB };
@@ -210,6 +210,10 @@ async function handle(req, method) {
       const existing = await UserModel.findOne({ email: nextEmail, _id: { $ne: auth.user._id } });
       if (existing) return json({ success: false, message: 'Email already exists' }, 400);
       update.email = nextEmail;
+    }
+    if (typeof avatar === 'string') {
+      if (avatar.length > 2_000_000) return json({ success: false, message: 'Profile image is too large. Please use an image under 1.5MB.' }, 400);
+      update.avatar = avatar;
     }
     const updated = await UserModel.findByIdAndUpdate(auth.user._id, { $set: update }, { new: true });
     return json({ success: true, message: 'Profile updated successfully', user: safeUser(updated) });

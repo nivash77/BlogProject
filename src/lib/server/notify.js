@@ -1,4 +1,4 @@
-﻿import nodemailer from 'nodemailer';
+import nodemailer from 'nodemailer';
 import NotificationModel from './models/NotificationModel.js';
 import UserModel from './models/AddUser.js';
 
