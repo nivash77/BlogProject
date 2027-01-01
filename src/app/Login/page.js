@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import Link from "next/link";
 import { toast } from "react-toastify";
 import { useEffect, useState } from "react";
@@ -25,7 +25,7 @@ export default function Login() {
     e.preventDefault();
     setError('');
     if (!username || !password) {
-      const msg = 'Username and password are required';
+      const msg = 'Username/email and password are required';
       setError(msg);
       toast.error(msg);
       return;
@@ -106,7 +106,7 @@ export default function Login() {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter your username"
+                placeholder="Enter your username or email"
                 className={`${inputClass} mt-1.5`}
                 suppressHydrationWarning
               />
@@ -151,3 +151,5 @@ export default function Login() {
     </div>
   );
 }
+
+

@@ -5,10 +5,10 @@ import UserModel from './models/AddUser.js';
 export async function sendNotificationEmail({ to, subject, text }) {
   if (!to) return { skipped: true, reason: 'no-recipient' };
 
-  const host = process.env.SMTP_HOST;
-  const port = Number(process.env.SMTP_PORT) || 587;
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASSWORD;
+  const host = process.env.SMTP_HOST || process.env.NEXT_PUBLIC_SMTP_HOST;
+  const port = Number(process.env.SMTP_PORT || process.env.NEXT_PUBLIC_SMTP_PORT) || 587;
+  const user = process.env.SMTP_USER || process.env.NEXT_PUBLIC_SMTP_USER;
+  const pass = process.env.SMTP_PASSWORD || process.env.NEXT_PUBLIC_SMTP_PASSWORD;
 
   if (!host || !user || !pass) {
     return { skipped: true, reason: 'smtp-not-configured' };

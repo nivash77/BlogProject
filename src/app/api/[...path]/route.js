@@ -78,10 +78,13 @@ async function handle(req, method) {
 
   // AUTH
   if (path === 'auth/login' && method === 'POST') {
-    const { username, password } = body;
-    if (!username || !password) return json({ success: false, message: 'Username and password are required' }, 400);
-    const user = await UserModel.findOne({ username }).select('+password');
-    if (!user || !(await user.comparePassword(password))) return json({ success: false, message: 'Invalid username or password' }, 401);
+    const { username, email, password } = body;
+    const identifier = String(username || email || '').trim();
+    if (!identifier || !password) return json({ success: false, message: 'Username/email and password are required' }, 400);
+    const user = await UserModel.findOne({
+      $or: [{ username: identifier }, emailRegex(identifier)],
+    }).select('+password');
+    if (!user || !(await user.comparePassword(password))) return json({ success: false, message: 'Invalid username/email or password' }, 401);
     if (user.isActive === false) return json({ success: false, message: 'Account is disabled' }, 403);
     return json({ success: true, message: 'Login successful', token: signToken(user), user: safeUser(user) });
   }
@@ -101,6 +104,48 @@ async function handle(req, method) {
     return json({ success: true, token: signToken(user), user: safeUser(user) }, 201);
   }
 
+  if (path === 'auth/forgot-password/send-otp' && method === 'POST') {
+    const { email } = body;
+    if (!email) return json({ success: false, message: 'Email is required' }, 400);
+    const user = await UserModel.findOne(emailRegex(email)).select('+emailOtp +emailOtpExpires email username');
+    if (!user) return json({ success: false, message: 'No account found with this email' }, 404);
+    const otp = makeOtp();
+    user.emailOtp = hashOtp(otp);
+    user.emailOtpExpires = new Date(Date.now() + 10 * 60 * 1000);
+    await user.save();
+    try {
+      const mail = await sendNotificationEmail({
+        to: user.email,
+        subject: 'Password reset OTP',
+        text: `Hi ${user.username},\n\nYour password reset OTP is: ${otp}\nThis OTP expires in 10 minutes.\n\nIf you did not request this, you can ignore this email.`,
+      });
+      if (mail?.skipped) {
+        return json({ success: false, message: mail.reason === 'smtp-not-configured' ? 'Email service is not configured. Please contact support.' : 'Failed to send OTP email.' }, 500);
+      }
+    } catch {
+      return json({ success: false, message: 'Failed to send OTP email. Please try again.' }, 500);
+    }
+    return json({ success: true, message: 'OTP sent to your email.' });
+  }
+
+  if (path === 'auth/forgot-password/reset' && method === 'POST') {
+    const { email, otp, newPassword, confirmPassword } = body;
+    if (!email || !otp || !newPassword || !confirmPassword) return json({ success: false, message: 'Email, OTP, new password and confirm password are required' }, 400);
+    if (String(newPassword).trim().length < 4) return json({ success: false, message: 'New password must be at least 4 characters' }, 400);
+    if (newPassword !== confirmPassword) return json({ success: false, message: 'New password and confirm password do not match' }, 400);
+    const user = await UserModel.findOne(emailRegex(email)).select('+password +emailOtp +emailOtpExpires email username');
+    if (!user) return json({ success: false, message: 'No account found with this email' }, 404);
+    if (!user.emailOtp || !user.emailOtpExpires) return json({ success: false, message: 'No OTP found. Please request a new one.' }, 400);
+    if (user.emailOtpExpires.getTime() < Date.now()) return json({ success: false, message: 'OTP has expired. Please request a new one.' }, 400);
+    if (user.emailOtp !== hashOtp(String(otp).trim())) return json({ success: false, message: 'Invalid OTP' }, 400);
+    user.password = String(newPassword);
+    user.emailOtp = undefined;
+    user.emailOtpExpires = undefined;
+    await user.save();
+    return json({ success: true, message: 'Password reset successful. You can now log in.' });
+  }
+
+  // Legacy compatibility: old "change password with old password" flow.
   if (path === 'auth/forgot-password' && method === 'POST') {
     const { email, oldPassword, newPassword, confirmPassword } = body;
     if (!email || !oldPassword || !newPassword || !confirmPassword) return json({ success: false, message: 'Email, old password, new password and confirm password are required' }, 400);
@@ -126,7 +171,10 @@ async function handle(req, method) {
     user.emailOtpExpires = new Date(Date.now() + 10 * 60 * 1000);
     await user.save();
     try {
-      await sendNotificationEmail({ to: user.email, subject: 'Verify your email', text: `Hi ${user.username},\n\nYour email verification OTP is: ${otp}\nThis OTP expires in 10 minutes.` });
+      const mail = await sendNotificationEmail({ to: user.email, subject: 'Verify your email', text: `Hi ${user.username},\n\nYour email verification OTP is: ${otp}\nThis OTP expires in 10 minutes.` });
+      if (mail?.skipped) {
+        return json({ success: false, message: mail.reason === 'smtp-not-configured' ? 'Email service is not configured. Please contact support.' : 'Failed to send verification email.' }, 500);
+      }
     } catch {
       return json({ success: false, message: 'Failed to send verification email. Please try again.' }, 500);
     }
