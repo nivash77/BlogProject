@@ -18,14 +18,9 @@ const addUserSchema = new Schema({
   resetOtpExpires: { type: Date },
 }, { timestamps: true });
 
-addUserSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
-  try {
-    this.password = await bcrypt.hash(this.password, 10);
-    next();
-  } catch (error) {
-    next(error);
-  }
+addUserSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
+  this.password = await bcrypt.hash(this.password, 10);
 });
 
 addUserSchema.methods.comparePassword = async function (plainTextPassword) {

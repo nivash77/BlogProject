@@ -468,6 +468,7 @@ async function handle(req, method) {
     if (!postId || !username || !command) return json({ success: false, message: 'Post ID, username, and comment are required' }, 400);
     const post = await PostModel.findById(postId);
     if (!post) return json({ success: false, message: 'Post not found' }, 404);
+    if (!Array.isArray(post.commands)) post.commands = [];
     const entry = { username, command: String(command).trim(), createdAt: new Date() };
     post.commands.push(entry);
     await post.save();
@@ -489,6 +490,7 @@ async function handle(req, method) {
     if (String(command).trim() === '') return json({ message: 'Comment cannot be empty' }, 400);
     const post = await PostModel.findById(id);
     if (!post) return json({ message: 'Post not found' }, 404);
+    if (!Array.isArray(post.commands)) post.commands = [];
     const idx = rawIndex !== undefined ? Number(rawIndex) : post.commands.findIndex((c) => c.username === username);
     if (Number.isNaN(idx) || idx < 0 || idx >= post.commands.length) return json({ message: 'Comment not found' }, 404);
     const target = post.commands[idx];
@@ -508,6 +510,7 @@ async function handle(req, method) {
     if (!id || (commandIndex === undefined && (!username || !command))) return json({ message: 'All fields are required' }, 400);
     const post = await PostModel.findById(id);
     if (!post) return json({ message: 'Post not found' }, 404);
+    if (!Array.isArray(post.commands)) post.commands = [];
     const idx = commandIndex !== undefined ? Number(commandIndex) : post.commands.findIndex((c) => c.username === username && c.command === command);
     if (idx < 0 || idx >= post.commands.length) return json({ message: 'Comment not found' }, 404);
     const target = post.commands[idx];

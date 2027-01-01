@@ -41,7 +41,7 @@ PostSchema.virtual('short_description').get(function () {
   return plain.substring(0, 120) + (plain.length > 120 ? '...' : '');
 });
 
-PostSchema.pre('save', function (next) {
+PostSchema.pre('save', function () {
   if (!this.slug && this.title) {
     this.slug = this.title
       .toLowerCase()
@@ -54,7 +54,6 @@ PostSchema.pre('save', function (next) {
     const plain = this.desc.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
     this.excerpt = plain.substring(0, 160);
   }
-  next();
 });
 
 const PostModel = models.Post || model('Post', PostSchema);
