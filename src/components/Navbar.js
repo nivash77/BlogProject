@@ -20,6 +20,19 @@ import {
 import { isLoggedIn, logout } from '../utils/auth';
 import { getToken } from '../utils/api';
 
+const sanitizeAvatarUrl = (value) => {
+  if (typeof value !== 'string' || !value.trim()) return '';
+  try {
+    const parsed = new URL(value, window.location.origin);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.href;
+    }
+  } catch {
+    return '';
+  }
+  return '';
+};
+
 export const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -40,7 +53,7 @@ export const Navbar = () => {
     if (active) {
       try {
         const u = JSON.parse(localStorage.getItem('user') || 'null');
-        setAvatar(u?.avatar || '');
+        setAvatar(sanitizeAvatarUrl(u?.avatar));
       } catch { setAvatar(''); }
     } else {
       setAvatar('');
